@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<peq1>
+  <PARAM id="bypass" value="0.0"/>
+  <PARAM id="enable" value="1.0"/>
+  <PARAM id="hfAtten" value="2.5"/>
+  <PARAM id="hfAttenFreq" value="2.0"/>
+  <PARAM id="hfBoost" value="4.0"/>
+  <PARAM id="hfQ" value="3.0"/>
+  <PARAM id="highFreq" value="4.0"/>
+  <PARAM id="lfAtten" value="1.5"/>
+  <PARAM id="lfBoost" value="7.0"/>
+  <PARAM id="lowFreq" value="3.0"/>
+  <PARAM id="output" value="-2.0"/>
+  <PARAM id="power" value="1.0"/>
+</peq1>

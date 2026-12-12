@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<peq1 modelVersion="19">
+  <PARAM id="bypass" value="0.0"/>
+  <PARAM id="drive" value="12.0"/>
+  <PARAM id="enable" value="1.0"/>
+  <PARAM id="hfAtten" value="0.0"/>
+  <PARAM id="hfAttenFreq" value="0.0"/>
+  <PARAM id="hfBoost" value="0.0"/>
+  <PARAM id="hfQ" value="5.0"/>
+  <PARAM id="highFreq" value="0.0"/>
+  <PARAM id="lfAtten" value="0.0"/>
+  <PARAM id="lfBoost" value="10.0"/>
+  <PARAM id="lowFreq" value="1.0"/>
+  <PARAM id="mix" value="37.5"/>
+  <PARAM id="output" value="-3.5"/>
+  <PARAM id="power" value="1.0"/>
+  <PARAM id="quality" value="0.0"/>
+  <PARAM id="stereoMode" value="2.0"/>
+</peq1>

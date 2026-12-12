@@ -1,0 +1,996 @@
+{
+  "note": "Model coefficients and their origin: schematic / datasheet / physics / hardware / reference-fit.",
+  "realtime_v1": {
+    "Rs": {
+      "value": 32.97462572810426,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rhb": {
+      "value": 6461.203240923471,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rq_min": {
+      "value": 0.2958046064696094,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rq_max": {
+      "value": 1669.6282926106735,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rch": {
+      "value": 1223.0358438570909,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "R75": {
+      "value": 65.28828958344255,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rcl_max": {
+      "value": 24721.877408505316,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "R1k": {
+      "value": 63.84955738865988,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "R10k": {
+      "value": 1556.1571251476284,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "Rbl_max": {
+      "value": 10125.171012767134,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "fh": {
+      "value": 1.000551565789713,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "fl": {
+      "value": 62874.478632457,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "ql": {
+      "value": 0.600032454938931,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "G": {
+      "value": 12.2590920516645,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "byp_g": {
+      "value": 1.1467433191074314,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "byp_fz": {
+      "value": 11852.423612921972,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "byp_qz": {
+      "value": 0.20468479174217735,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "byp_fp": {
+      "value": 11940.03815976442,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "byp_qp": {
+      "value": 0.22206412502579792,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "sha_g": {
+      "value": 1.0093264705606773,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "sha_r0": {
+      "value": 245.14638083545822,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "sha_fc": {
+      "value": 433.57651790920636,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "shb_g": {
+      "value": 0.9964031939033279,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "shb_r0": {
+      "value": 38.79216005534581,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "shb_fc": {
+      "value": 190.9915131654545,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_kf": {
+      "value": 2.4534967129749323,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_q": {
+      "value": 0.5090501301714778,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_gb": {
+      "value": 1.005686304048621,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_rb": {
+      "value": 1474.616195692414,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_ga": {
+      "value": 1.0017164423563907,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "kb_ra": {
+      "value": 3979.838949453813,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "tau": {
+      "value": -2.556815047982526e-06,
+      "source": "reference-fit",
+      "note": "c: delay correction relative to the integer delay (either sign)"
+    },
+    "Clc": {
+      "value": [
+        3.4947299402190043e-07,
+        2.023263686362057e-07,
+        8.345740039780415e-08,
+        4.706508985200959e-08
+      ],
+      "source": "reference-fit",
+      "note": "LF cut: 20, 30, 60, 100 Hz"
+    },
+    "Clb": {
+      "value": [
+        3.028960519718546e-06,
+        1.2942698326830943e-06,
+        6.836918981197306e-07,
+        4.1661206916170066e-07
+      ],
+      "source": "reference-fit",
+      "note": "LF boost"
+    },
+    "f0": {
+      "value": [
+        2945.7599158652292,
+        4089.9118550480925,
+        4989.8268719918415,
+        7911.4472672749325,
+        9832.8734144881,
+        11884.306725701177,
+        15392.51539254522
+      ],
+      "source": "reference-fit",
+      "note": "HF boost resonance: 3..16 kHz"
+    },
+    "Z0": {
+      "value": [
+        1686.681874575196,
+        1574.4345619997684,
+        1927.3054502831035,
+        1619.9287276332977,
+        1302.3476196805088,
+        1609.936296181049,
+        3601.2031330573227
+      ],
+      "source": "reference-fit",
+      "note": "sqrt(L/C)"
+    },
+    "Chf": {
+      "value": [
+        3.7702045027367387e-07,
+        1.8792494214165063e-07,
+        9.654927907361085e-08
+      ],
+      "source": "reference-fit",
+      "note": "HF cut: 5, 10, 20 kHz"
+    },
+    "TaperHfBoost": {
+      "value": [
+        0.0,
+        0.1006989031839794,
+        0.2004655429693807,
+        0.3004488955761045,
+        0.40024749723073955,
+        0.5003096972188816,
+        0.6001647717961799,
+        0.7001308618959783,
+        0.8002993448147724,
+        0.9000130921017521,
+        1.0
+      ],
+      "source": "reference-fit",
+      "note": "pot taper, nodes 0..1 step 0.1"
+    },
+    "TaperHfQ": {
+      "value": [
+        0.0,
+        0.14502773464514246,
+        0.2400214841746986,
+        0.33497501413253417,
+        0.4295232852933664,
+        0.5246930120378664,
+        0.6199383481437136,
+        0.7149163203588057,
+        0.8098900635492976,
+        0.9048315688848495,
+        1.0
+      ],
+      "source": "reference-fit",
+      "note": "pot taper, nodes 0..1 step 0.1"
+    },
+    "TaperHfAtten": {
+      "value": [
+        0.0,
+        0.11962741636952222,
+        0.24040237503237052,
+        0.3603726116160044,
+        0.4806803872759146,
+        0.6006578657536479,
+        0.6805591058215215,
+        0.7604505198994863,
+        0.840313677953852,
+        0.920131995217015,
+        1.0
+      ],
+      "source": "reference-fit",
+      "note": "pot taper, nodes 0..1 step 0.1"
+    },
+    "TaperLfAtten": {
+      "value": [
+        0.0,
+        0.002977660560372075,
+        0.011886845316653101,
+        0.034483754492838345,
+        0.08540403295098228,
+        0.18286154239553648,
+        0.3390108146632882,
+        0.5459831395008409,
+        0.7647471466122671,
+        0.9346345717899964,
+        1.0
+      ],
+      "source": "reference-fit",
+      "note": "pot taper, nodes 0..1 step 0.1"
+    },
+    "TaperLfBoost": {
+      "value": [
+        0.0,
+        0.0009880731507830992,
+        0.004792881841266896,
+        0.016880732734691806,
+        0.050253868021850306,
+        0.12487310414716483,
+        0.2636649926663986,
+        0.47184538534608583,
+        0.7152832451686625,
+        0.9182500727519233,
+        1.0
+      ],
+      "source": "reference-fit",
+      "note": "pot taper, nodes 0..1 step 0.1"
+    },
+    "NL_tabs": {
+      "value": 3.5921697261661554e-06,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_tabs_hp": {
+      "value": -5.6310580335056176e-06,
+      "source": "reference-fit",
+      "note": "|x| through an HPF — phase of quiet H2"
+    },
+    "NL_f_abs_hp": {
+      "value": 2000.0,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_t": {
+      "value": [
+        -0.0007974473012455464,
+        -0.0034259304898064573,
+        0.00016076835269205163,
+        -0.0006940388465396438
+      ],
+      "source": "reference-fit",
+      "note": "t2..t5"
+    },
+    "NL_kc": {
+      "value": -4.182277592788002,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_fa": {
+      "value": 0.8907454435376642,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_fb": {
+      "value": 100000.99999999985,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_zsat": {
+      "value": 0.01390492245314639,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_bias": {
+      "value": 0.026919139155500066,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_k2": {
+      "value": 763.822373492801,
+      "source": "reference-fit",
+      "note": "pure square of the flux (H2 only)"
+    },
+    "NL_k4": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "fourth power of the flux (level-dependent H2 cancellation, iteration 20)"
+    },
+    "NL_z4": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "k4 limiting scale (0 — none)"
+    },
+    "NL_k2e": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "z^2 weighted by the z^2 envelope (iteration 21)"
+    },
+    "NL_k2t": {
+      "value": 0.05,
+      "source": "reference-fit",
+      "note": "envelope time constant, s"
+    },
+    "NL_k2s": {
+      "value": 0.012,
+      "source": "reference-fit",
+      "note": "envelope limiting (0 — none)"
+    },
+    "NL_ge": {
+      "value": -73.5,
+      "source": "reference-fit",
+      "note": "envelope-driven scale of the curve's even part (iteration 22)"
+    },
+    "NL_get": {
+      "value": 0.05,
+      "source": "reference-fit",
+      "note": "envelope time constant, s"
+    },
+    "NL_ges": {
+      "value": 0.012,
+      "source": "reference-fit",
+      "note": "envelope limiting (0 — none)"
+    },
+    "NL_hs": {
+      "value": [
+        0.21,
+        0.34
+      ],
+      "source": "reference-fit",
+      "note": "iteration 29: scales of the curve's high orders"
+    },
+    "NL_ho": {
+      "value": [
+        -88224.0,
+        362670.0
+      ],
+      "source": "reference-fit",
+      "note": "odd s[tanh u − u/(1+u²/3)]"
+    },
+    "NL_he": {
+      "value": [
+        -8899.0,
+        18759.0
+      ],
+      "source": "reference-fit",
+      "note": "even s[ln ch u − ln(1+u²/2)]"
+    },
+    "NL_hg": {
+      "value": 0.003,
+      "source": "reference-fit",
+      "note": "attenuation of high orders in clipping by m (0 — none)"
+    },
+    "NL_t6": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "tube: even power u^6 (iteration 16)"
+    },
+    "NL_te": {
+      "value": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source": "reference-fit",
+      "note": "tube: te_j s_j ln ch(u/s_j), s = 0.5, 1, 2, 4 (iteration 17)"
+    },
+    "NL_satp": {
+      "value": 4.942676019896707,
+      "source": "reference-fit",
+      "note": "knee: 0 — tanh, >0 — u/(1+|u|^p)^(1/p)"
+    },
+    "NL_ms": {
+      "value": [
+        0.006,
+        0.01,
+        0.015,
+        0.02,
+        0.03,
+        0.05,
+        0.08,
+        0.13
+      ],
+      "source": "reference-fit",
+      "note": "scales of the saturation set (iteration 12; 29 — up to 0.34)"
+    },
+    "NL_mo": {
+      "value": [
+        26.091328876534547,
+        -731.5909626147295,
+        5025.530960767426,
+        -9644.412608894392,
+        12427.999332759042,
+        -22475.01363899845,
+        35498.34500707119,
+        -27336.153088737417
+      ],
+      "source": "reference-fit",
+      "note": "odd: mo (s tanh(z/s) - z)"
+    },
+    "NL_me": {
+      "value": [
+        -2.23242980923094,
+        461.7474385377188,
+        789.8097658929381,
+        1697.9417416430713,
+        -3888.499374029116,
+        1807.0212758551156,
+        -955.8299787537608,
+        365.77402837505804
+      ],
+      "source": "reference-fit",
+      "note": "even: me s ln ch(z/s)"
+    },
+    "NL_mix": {
+      "value": true,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_zs": {
+      "value": 4.0,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_fdc": {
+      "value": 5.0,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_tx": {
+      "value": -8.6069650743378e-05,
+      "source": "reference-fit",
+      "note": "tube: x|x|"
+    },
+    "NL_ke": {
+      "value": 9626.067605991715,
+      "source": "reference-fit",
+      "note": "magnetisation curve: ke z^3 / (ze^2 + z^2)"
+    },
+    "NL_ze": {
+      "value": 0.16128010988471783,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_kq": {
+      "value": -36916.794652005265,
+      "source": "reference-fit",
+      "note": "even part of the magnetisation curve: kq z^2 / (1 + (z/zq)^2)"
+    },
+    "NL_zq": {
+      "value": 0.023174518578614304,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_t3s": {
+      "value": -0.01200063841656879,
+      "source": "reference-fit",
+      "note": "saturating tube cube: t3s u^3 / (1 + (u/us)^2)"
+    },
+    "NL_t3s_us": {
+      "value": 1.0,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "NL_kf": {
+      "value": [
+        38807.99076691833,
+        -882261.1636914939,
+        108648853.38292374,
+        403151938.95964986,
+        -28211469089.525166
+      ],
+      "source": "reference-fit",
+      "note": "bounded powers of the flux kf_n z^n / (1 + |z/zb|^n), n = 3..7"
+    },
+    "NL_zb": {
+      "value": 0.048384032965415345,
+      "source": "reference-fit",
+      "note": "nonlinearity: fit v7"
+    },
+    "CLIP_on": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "limiter in the tube (before the transformer)"
+    },
+    "CLIP_Lp": {
+      "value": 12.184,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_Ln": {
+      "value": 13.879,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_p": {
+      "value": 44.029,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_sp": {
+      "value": -0.0022822,
+      "source": "reference-fit",
+      "note": "iteration 30: slope after the knee (+)"
+    },
+    "CLIP_sn": {
+      "value": -0.0023341,
+      "source": "reference-fit",
+      "note": "iteration 30: slope after the knee (−)"
+    },
+    "CLIP_kw": {
+      "value": 1.2045,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_e0": {
+      "value": 0.70709,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_ta": {
+      "value": 0.23520944112050285,
+      "source": "reference-fit",
+      "note": "envelope attack, s"
+    },
+    "CLIP_scale": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "m multiplies the clipped signal (not the window)"
+    },
+    "CLIP_tr": {
+      "value": 0.2,
+      "source": "reference-fit",
+      "note": "envelope release, s"
+    },
+    "CLIP_pre": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "iteration 28: threshold before the envelope (bias charge of the output stage)"
+    },
+    "CLIP_tp": {
+      "value": 0.05,
+      "source": "reference-fit",
+      "note": "smoothing of the clipping level before the threshold, s"
+    },
+    "CLIP_kz": {
+      "value": -373.21,
+      "source": "reference-fit",
+      "note": "flux × clipping flag (iteration 9)"
+    },
+    "CLIP_ez": {
+      "value": 0.0001,
+      "source": "reference-fit",
+      "note": "width of the clipping flag"
+    },
+    "CLIP_fz": {
+      "value": 3.0,
+      "source": "reference-fit",
+      "note": "flux HPF for the kz term, Hz"
+    },
+    "CLIP_kzm": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "kz term weighted by (m - 1)"
+    },
+    "CLIP_zformY": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "clipping flag = clip(y)/L (iteration 10)"
+    },
+    "CLIP_mz": {
+      "value": 0.01940945524559229,
+      "source": "reference-fit",
+      "note": "saturation of the kz weight: mz tanh((m - 1)/mz), 0 — none"
+    },
+    "CLIP_p1": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "soft knee during sustained clipping (0 — none)"
+    },
+    "CLIP_kpw": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "soft knee weight = min(kpw (m - 1), 1)"
+    },
+    "CLIP_pw0": {
+      "value": 0.0,
+      "source": "reference-fit",
+      "note": "constant share of the soft knee (iteration 11)"
+    },
+    "CLIP_sph": {
+      "value": true,
+      "source": "reference-fit",
+      "note": "iteration 31: per-half cathode charge (window narrowing)"
+    },
+    "CLIP_sk": {
+      "value": 0.024635,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_s0": {
+      "value": 0.74571,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_sa": {
+      "value": 0.0054948,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_sz": {
+      "value": 0.19439,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_st": {
+      "value": 0.08,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "CLIP_smax": {
+      "value": 0.3,
+      "source": "reference-fit",
+      "note": ""
+    },
+    "V13_OUT_k": {
+      "value": -3e-05,
+      "source": "reference-fit",
+      "note": "modelVersion 13: pure H2 from the LF part of the output after the limiter, k·E·q²"
+    },
+    "V13_OUT_f": {
+      "value": 200.0,
+      "source": "reference-fit",
+      "note": "modelVersion 13: cutoff of the q LPF (2nd-order Butterworth), Hz"
+    },
+    "V13_OUT_te": {
+      "value": 0.5,
+      "source": "reference-fit",
+      "note": "modelVersion 13: time constant of the envelope E, s"
+    },
+    "V13_OUT_hp": {
+      "value": 5.0,
+      "source": "physics",
+      "note": "modelVersion 13: HPF of the addition — the coupling network blocks DC, Hz"
+    },
+    "V14_CLIP_e0": {
+      "value": 0.7495154,
+      "source": "reference-fit",
+      "note": "modelVersion 14: CLIP_e0 ×1.06"
+    },
+    "V15_NL_hoc": {
+      "value": 0.1,
+      "source": "reference-fit",
+      "note": "modelVersion 15: depth of attenuation of the core curve's odd part at large flux"
+    },
+    "V15_NL_hoz0": {
+      "value": 0.4,
+      "source": "reference-fit",
+      "note": "modelVersion 15: start of the attenuation zone in |z|"
+    },
+    "V15_NL_hoz1": {
+      "value": 0.6,
+      "source": "reference-fit",
+      "note": "modelVersion 15: end of the attenuation zone in |z| (smooth, smoothstep)"
+    },
+    "V15_NL_hom": {
+      "value": 0.002,
+      "source": "reference-fit",
+      "note": "modelVersion 15: the attenuation fades out when the clipping window expands, m−1 ≥ hom (sustained clipping)"
+    },
+    "V15_CLIP_ta": {
+      "value": 0.11760472056025142,
+      "source": "reference-fit",
+      "note": "modelVersion 15: clipping window envelope attack, CLIP_ta ×0.5, s"
+    },
+    "V15_CLIP_tp": {
+      "value": 0.075,
+      "source": "reference-fit",
+      "note": "modelVersion 15: clipping level smoothing, CLIP_tp ×1.5, s"
+    },
+    "V15_CLIP_tr": {
+      "value": 0.1,
+      "source": "reference-fit",
+      "note": "modelVersion 15: clipping window envelope release, CLIP_tr ×0.5, s"
+    },
+    "V15_CLIP_sk": {
+      "value": 0.014781,
+      "source": "reference-fit",
+      "note": "modelVersion 15: cathode charge, CLIP_sk ×0.6"
+    },
+    "V15_CLIP_sa": {
+      "value": 0.0109896,
+      "source": "reference-fit",
+      "note": "modelVersion 15: cathode charge attack, CLIP_sa ×2, s"
+    },
+    "V16_CLIP_ct": {
+      "value": 0.3,
+      "source": "reference-fit",
+      "note": "modelVersion 16: build-up time of the continuous clipping gate, s"
+    },
+    "V16_CLIP_cg": {
+      "value": 0.025,
+      "source": "reference-fit",
+      "note": "modelVersion 16: allowed clipping gap, s"
+    },
+    "V16_CLIP_cd": {
+      "value": 0.3,
+      "source": "reference-fit",
+      "note": "modelVersion 16: gate reset when the clipping depth drops below a fraction of the peak"
+    },
+    "V16_CLIP_cdw": {
+      "value": 0.025,
+      "source": "reference-fit",
+      "note": "modelVersion 16: window for the clipping depth maximum, s"
+    },
+    "V16_CLIP_cdt": {
+      "value": 0.1,
+      "source": "reference-fit",
+      "note": "modelVersion 16: hold of the clipping depth peak, s"
+    },
+    "V16_CLIP_c0": {
+      "value": 0.15,
+      "source": "reference-fit",
+      "note": "modelVersion 16: gate opening delay, s"
+    },
+    "V17_CLIP_s0": {
+      "value": 0.596568,
+      "source": "reference-fit",
+      "note": "modelVersion 17: cathode charge threshold, CLIP_s0 ×0.8"
+    },
+    "V18_NL_kf6": {
+      "value": 463624729.80359733,
+      "source": "reference-fit",
+      "note": "modelVersion 18: NL_kf[3] (z^6) ×1.15"
+    },
+    "V19_NL_k6": {
+      "value": -7366419936.097305,
+      "source": "reference-fit",
+      "note": "modelVersion 19: bounded z^6 of the even part ×0.9"
+    },
+    "V19_OUT_ka": {
+      "value": -4e-06,
+      "source": "reference-fit",
+      "note": "modelVersion 19: LF H2 from the output flux, coefficient"
+    },
+    "V19_OUT_fa": {
+      "value": 70.0,
+      "source": "reference-fit",
+      "note": "modelVersion 19: allpass, Hz"
+    },
+    "V19_OUT_fz": {
+      "value": 2.0,
+      "source": "reference-fit",
+      "note": "modelVersion 19: flux LPF, Hz"
+    },
+    "V19_OUT_c": {
+      "value": 5.0,
+      "source": "reference-fit",
+      "note": "modelVersion 19: envelope saturation"
+    },
+    "V20_OUT_leak": {
+      "value": 0.002,
+      "source": "physics",
+      "note": "modelVersion 20: leak of the inverse coupling HPF (only against rounding accumulation)"
+    }
+  },
+  "reference_circuit": {
+    "gin": {
+      "value": 0.25,
+      "source": "physics"
+    },
+    "nt": {
+      "value": 0.1,
+      "source": "reference-fit"
+    },
+    "N": {
+      "value": 6.0,
+      "source": "schematic"
+    },
+    "RL": {
+      "value": 600.0,
+      "source": "schematic"
+    },
+    "Lm": {
+      "value": 0.0,
+      "source": "physics"
+    },
+    "phis": {
+      "value": 0.5,
+      "source": "reference-fit"
+    },
+    "q": {
+      "value": 4.0,
+      "source": "reference-fit"
+    },
+    "imb": {
+      "value": 0.0,
+      "source": "reference-fit"
+    },
+    "B1": {
+      "value": 250.0,
+      "source": "schematic"
+    },
+    "B2": {
+      "value": 290.0,
+      "source": "schematic"
+    },
+    "Rl": {
+      "value": 200000.0,
+      "source": "schematic"
+    },
+    "Rkd": {
+      "value": 820.0,
+      "source": "schematic"
+    },
+    "Rfb": {
+      "value": 360.0,
+      "source": "schematic"
+    },
+    "Rc": {
+      "value": 1000.0,
+      "source": "schematic"
+    },
+    "Cc": {
+      "value": 2.5e-07,
+      "source": "schematic"
+    },
+    "Rg": {
+      "value": 1000000.0,
+      "source": "schematic"
+    },
+    "Vbias": {
+      "value": 31.0,
+      "source": "schematic"
+    },
+    "Rk2": {
+      "value": 4700.0,
+      "source": "schematic"
+    },
+    "Ck2": {
+      "value": 5e-05,
+      "source": "schematic"
+    },
+    "ax_mu": {
+      "value": 100.0,
+      "source": "datasheet"
+    },
+    "ax_ex": {
+      "value": 1.4,
+      "source": "datasheet"
+    },
+    "ax_kg1": {
+      "value": 1060.0,
+      "source": "datasheet"
+    },
+    "ax_kp": {
+      "value": 600.0,
+      "source": "datasheet"
+    },
+    "ax_kvb": {
+      "value": 300.0,
+      "source": "datasheet"
+    },
+    "ax_kgr": {
+      "value": 0.0002,
+      "source": "datasheet"
+    },
+    "au_mu": {
+      "value": 21.5,
+      "source": "datasheet"
+    },
+    "au_ex": {
+      "value": 1.3,
+      "source": "datasheet"
+    },
+    "au_kg1": {
+      "value": 1180.0,
+      "source": "datasheet"
+    },
+    "au_kp": {
+      "value": 84.0,
+      "source": "datasheet"
+    },
+    "au_kvb": {
+      "value": 300.0,
+      "source": "datasheet"
+    },
+    "au_kgr": {
+      "value": 0.0005,
+      "source": "datasheet"
+    },
+    "a2": {
+      "value": 0.0,
+      "source": "reference-fit"
+    },
+    "fh": {
+      "value": 1.0006,
+      "source": "reference-fit"
+    },
+    "Rs": {
+      "value": 1.0,
+      "source": "physics"
+    },
+    "R43": {
+      "value": 43000.0,
+      "source": "schematic"
+    },
+    "vcp": {
+      "value": 0.0,
+      "source": "datasheet"
+    }
+  },
+  "counts": {
+    "realtime_v1:physics": 2,
+    "realtime_v1:reference-fit": 137,
+    "reference_circuit:datasheet": 13,
+    "reference_circuit:physics": 3,
+    "reference_circuit:reference-fit": 6,
+    "reference_circuit:schematic": 14
+  }
+}
