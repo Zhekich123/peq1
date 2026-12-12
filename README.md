@@ -41,9 +41,9 @@ Version **1.0.0** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Sil
 
 | System | Guide | Download |
 |---|---|---|
-| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | `peq1-1.0.0-macos.zip` |
+| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | [peq1-1.0.0-macos.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.0/peq1-1.0.0-macos.zip) |
 | Windows 10/11 x64 | [docs/install-windows.md](docs/install-windows.md) | coming soon |
-| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | `peq1-1.0.0-linux.tar.gz` |
+| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | [peq1-1.0.0-linux.tar.gz](https://github.com/Zhekich123/peq1/releases/download/v1.0.0/peq1-1.0.0-linux.tar.gz) |
 
 Mac in short: `peq1.component` → `~/Library/Audio/Plug-Ins/Components/`, `peq1.vst3` →
 `~/Library/Audio/Plug-Ins/VST3/`, then remove the quarantine flag (see the guide). In your DAW: **Kernlab → peq1**.
