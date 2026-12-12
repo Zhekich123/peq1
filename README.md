@@ -6,7 +6,7 @@
 a passive LC network followed by a tube make-up amplifier and an output transformer. Broad, gentle boosts,
 the famous trick of boosting and cutting the low end at the same time, silky highs and warm tube saturation.
 
-Version **1.0.0** · sound model 20 · VST3 and AU · macOS 11+ (Apple Silicon and Intel)
+Version **1.0.0** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Silicon and Intel), Linux x86_64
 
 ## Features
 
@@ -43,7 +43,7 @@ Version **1.0.0** · sound model 20 · VST3 and AU · macOS 11+ (Apple Silicon a
 |---|---|---|
 | macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | `peq1-1.0.0-macos.zip` |
 | Windows 10/11 x64 | [docs/install-windows.md](docs/install-windows.md) | coming soon |
-| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | coming soon |
+| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | `peq1-1.0.0-linux.tar.gz` |
 
 Mac in short: `peq1.component` → `~/Library/Audio/Plug-Ins/Components/`, `peq1.vst3` →
 `~/Library/Audio/Plug-Ins/VST3/`, then remove the quarantine flag (see the guide). In your DAW: **Kernlab → peq1**.

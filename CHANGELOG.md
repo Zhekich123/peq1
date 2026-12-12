@@ -7,4 +7,5 @@ First release.
 - Drive −12…+24 dB with level compensation; Mix; Stereo / Mid / Side / Left / Right modes.
 - Spectrum analyzer with the EQ curve, H2–H7 harmonics meter.
 - Live / Render quality modes.
-- macOS 11+ universal (Apple Silicon + Intel): VST3 and AU. Windows and Linux are coming.
+- macOS 11+ universal (Apple Silicon + Intel): VST3 and AU.
+- Linux x86_64: VST3 and CLAP. Windows is coming.
