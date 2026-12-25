@@ -16,12 +16,45 @@ namespace
 {
 constexpr int kModelVersions[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 };
 
+/** Normal deviates from mt19937 with the polar method, written out so every platform gives the same numbers
+    (std::normal_distribution is implementation-defined: the standard libraries of macOS and Linux differ). The order of
+    operations is the one the golden files were made with on macOS, so the files stay valid. */
+struct PortableNormal
+{
+    bool hot = false;
+    double saved = 0.0;
+    static double canonical (std::mt19937& g) // 53-bit uniform in [0, 1) from two 32-bit outputs, low word first
+    {
+        const double lo = static_cast<double> (g()), hi = static_cast<double> (g());
+        return (lo + hi * 4294967296.0) / 18446744073709551616.0;
+    }
+    double operator() (std::mt19937& g)
+    {
+        if (hot)
+        {
+            hot = false;
+            return saved;
+        }
+        double u, v, s;
+        do
+        {
+            u = 2.0 * canonical (g) - 1.0;
+            v = 2.0 * canonical (g) - 1.0;
+            s = u * u + v * v;
+        } while (s > 1.0 || s == 0.0);
+        const double f = std::sqrt (-2.0 * std::log (s) / s);
+        saved = v * f;
+        hot = true;
+        return u * f;
+    }
+};
+
 std::vector<float> goldenInput()
 {
     // 1 s at 48 kHz: pink noise (−20 dBFS) + a 55 Hz kick up to clipping + a 7 kHz tone
     constexpr int n = 48000;
     std::mt19937 g (2026);
-    std::normal_distribution<double> d (0.0, 1.0);
+    PortableNormal d;
     std::vector<float> x (n);
     double b0 = 0, b1 = 0, b2 = 0;
     for (int i = 0; i < n; ++i)
