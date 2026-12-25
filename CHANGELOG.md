@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-25
+- The plug-in is now called **Kern-PEQ1** (it was `peq1`). The plug-in identity did not change: saved projects open
+  with the new version. Delete the old `peq1` files when updating, so the plug-in is not listed twice.
+- Turning any knob no longer crackles: the knobs glide smoothly to the new position (about 15 ms). With the knobs at
+  rest the sound is exactly the same as in 1.0.0.
+- The Kernlab mark in the window.
+- macOS archive: CLAP added.
+
 ## 1.0.0 — 2026-12-12
 First release.
 - Sound model 20: passive LC network, tube make-up stage and output transformer, solved as one circuit;

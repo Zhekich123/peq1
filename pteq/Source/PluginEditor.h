@@ -112,6 +112,7 @@ public:
 
     // the panel has the reference window size; on top — the mode strip and the analyzer (user decision 11.12)
     static constexpr int kW = 950, kPanelH = 300, kSpecH = 260, kBarH = 34;
+    void paintMark (juce::Graphics& g, float centreX, float centreY); // Kernlab mark in the top strip
 
 private:
     void setAnalyzerShown (bool on);

@@ -1357,7 +1357,7 @@ void Network::applyDcVersion() noexcept
     nlDc.a1 = c.a1;
 }
 
-void Network::setSettings (const Settings& s, const Network* preFrom) noexcept
+void Network::setSettings (const Settings& s, const Network* preFrom, bool redesignPre) noexcept
 {
     enabled = s.enable;
     modelVersion = s.modelVersion;
@@ -1390,7 +1390,7 @@ void Network::setSettings (const Settings& s, const Network* preFrom) noexcept
 
     if (iirOn)
         designIir (v);
-    if (preOn)
+    if (preOn && redesignPre)
     {
         if (preFrom != nullptr && preFrom->preOn && preFrom->preLen == preLen)
             std::copy (preFrom->preH, preFrom->preH + preLen, preH); // the same design as the first channel
@@ -1502,6 +1502,29 @@ void Network::designIir (const LinValues& v) noexcept
     }
 }
 
+void Network::glidePreStart (const Settings& s) noexcept
+{
+    // knob glide (Live mode): the FIR correction is designed for the new knob values once per glide segment, and the taps
+    // move from the current ones to the new design in small steps (glidePreStep), instead of a full design at every step
+    if (! preOn)
+        return;
+    std::copy (preH, preH + preLen, preOld);
+    designPre (s, preNew);
+}
+
+void Network::glidePreStep (double frac, const Network* from) noexcept
+{
+    if (! preOn)
+        return;
+    if (from != nullptr)
+    {
+        std::copy (from->preH, from->preH + preLen, preH);
+        return;
+    }
+    for (int k = 0; k < preLen; ++k)
+        preH[k] = preOld[k] + (preNew[k] - preOld[k]) * frac;
+}
+
 void Network::designBell (Biquad& b, const LinValues& v, double rate) noexcept
 {
     const double g = 1.0 + (k::kb_gb - 1.0) * (1.0 - std::exp (-v.rblv / k::kb_rb)) + (k::kb_ga - 1.0) * (1.0 - std::exp (-v.rclv / k::kb_ra));
@@ -1533,8 +1556,9 @@ std::complex<double> Network::linResponse (const LinValues& v, double f, double 
     return y * ha * hbs * hb;
 }
 
-void Network::designPre (const Settings& s) noexcept
+void Network::designPre (const Settings& s, double* out) noexcept
 {
+    double* const h = out != nullptr ? out : preH;
     // Live mode: FIR correction before the network C = H_reference / H_Live (linear part before the nonlinearity), least squares over 0–22 kHz
     const int M = preLen;
     const LinValues vl = linValues (s, fs), vr = linValues (s, preRefRate);
@@ -1580,7 +1604,7 @@ void Network::designPre (const Settings& s) noexcept
     // symmetric positive-definite Toeplitz system: Levinson recursion, O(M^2)
     double fwd[kPreMax], tmp[kPreMax];
     fwd[0] = 1.0 / row[0];
-    preH[0] = b[0] / row[0];
+    h[0] = b[0] / row[0];
     for (int n = 1; n < M; ++n)
     {
         double ef = 0.0;
@@ -1593,11 +1617,11 @@ void Network::designPre (const Settings& s) noexcept
         std::copy (tmp, tmp + n + 1, fwd);
         double ex = 0.0;
         for (int i = 0; i < n; ++i)
-            ex += row[n - i] * preH[i];
-        preH[n] = 0.0;
+            ex += row[n - i] * h[i];
+        h[n] = 0.0;
         const double d = b[n] - ex;
         for (int i = 0; i <= n; ++i)
-            preH[i] += d * fwd[n - i];
+            h[i] += d * fwd[n - i];
     }
     (void) A;
 }

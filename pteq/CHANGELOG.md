@@ -1,5 +1,10 @@
 # pteq — changes to sound and parameters
 
+## 1.0.1 (2026-12-25, no new model version)
+- Knob moves are click-free: the knob values glide to the new position (about 15 ms) and the network follows in small
+  steps, the output level ramps smoothly. Before, every change was applied in one step per block and dragging a knob
+  crackled. With the knobs at rest the sound is byte-identical to 1.0.0 (golden files pass).
+- The Kernlab mark in the top strip of the window.
 
 ## Drive up to +24 dB (2026-12-12, no new model version)
 - The Drive range is extended from ±12 to −12…+24 dB, so the tube can be pushed into clearly audible saturation at normal

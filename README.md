@@ -1,12 +1,12 @@
-# PEQ-1 — Tube Program Equalizer
+# Kern-PEQ1 — Tube Program Equalizer
 
-![PEQ-1](images/peq1.png)
+![Kern-PEQ1](images/peq1.png)
 
-**PEQ-1** is an equalizer plug-in in the spirit of the classic passive tube program equalizers of the 1950s:
+**Kern-PEQ1** is an equalizer plug-in in the spirit of the classic passive tube program equalizers of the 1950s:
 a passive LC network followed by a tube make-up amplifier and an output transformer. Broad, gentle boosts,
 the famous trick of boosting and cutting the low end at the same time, silky highs and warm tube saturation.
 
-Version **1.0.0** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Silicon and Intel), Linux x86_64
+Version **1.0.1** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Silicon and Intel), Linux x86_64
 
 ## Features
 
@@ -34,19 +34,20 @@ Version **1.0.0** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Sil
 
 **Reliability**
 - Saved projects always sound the same: the model version is stored in the project, and updates never change it.
-- No clicks when automating, correct latency compensation, 44.1–192 kHz.
+- No clicks when turning knobs or automating, correct latency compensation, 44.1–192 kHz.
 - Checked with pluginval (strictness 10) and auval.
 
 ## Installation
 
 | System | Guide | Download |
 |---|---|---|
-| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | [peq1-1.0.0-macos.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.0/peq1-1.0.0-macos.zip) |
+| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | [Kern-PEQ1-1.0.1-macOS.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.1/Kern-PEQ1-1.0.1-macOS.zip) |
 | Windows 10/11 x64 | [docs/install-windows.md](docs/install-windows.md) | coming soon |
-| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | [peq1-1.0.0-linux.tar.gz](https://github.com/Zhekich123/peq1/releases/download/v1.0.0/peq1-1.0.0-linux.tar.gz) |
+| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | [Kern-PEQ1-1.0.1-Linux-x86_64.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.1/Kern-PEQ1-1.0.1-Linux-x86_64.zip) |
 
-Mac in short: `peq1.component` → `~/Library/Audio/Plug-Ins/Components/`, `peq1.vst3` →
-`~/Library/Audio/Plug-Ins/VST3/`, then remove the quarantine flag (see the guide). In your DAW: **Kernlab → peq1**.
+Mac in short: `Kern-PEQ1.component` → `~/Library/Audio/Plug-Ins/Components/`, `Kern-PEQ1.vst3` →
+`~/Library/Audio/Plug-Ins/VST3/`, then remove the quarantine flag (see the guide). In your DAW: **Kernlab → Kern-PEQ1**.
+Updating from 1.0.0: the plug-in was called `peq1` before, delete the old `peq1` files.
 
 ## Building from source
 
@@ -58,7 +59,7 @@ described in [pteq/docs/model.md](pteq/docs/model.md), and the sound version his
 
 Copyright © 2026 Kernlab.
 
-PEQ-1 is free software: you can redistribute it and/or modify it under the terms of the
+Kern-PEQ1 is free software: you can redistribute it and/or modify it under the terms of the
 **GNU Affero General Public License version 3** (see [LICENSE](LICENSE)). It comes with no warranty.
 
 Uses JUCE (AGPLv3), chowdsp_wdf (BSD-3-Clause), clap-juce-extensions (MIT), Catch2 (BSL-1.0).

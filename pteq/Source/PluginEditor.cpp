@@ -735,6 +735,42 @@ void PteqEditor::paint (juce::Graphics& g)
     g.fillRect (0, 0, kW, kBarH);
     g.setColour (col::barLine);
     g.drawHorizontalLine (kBarH - 1, 0.0f, (float) kW);
+    paintMark (g, 0.5f * kW, 0.5f * kBarH);
+}
+
+void PteqEditor::paintMark (juce::Graphics& g, float centreX, float cy)
+{
+    // Kernlab mark (the same as in the other Kernlab plug-ins): a diamond with a lit core, then a spaced wordmark, centred at centreX
+    const float R = 7.5f, r = 2.6f;
+    const juce::Colour c0 (0xff2addbf), c1 (0xff1a99f4);
+    const auto f = juce::Font (juce::FontOptions (10.5f, juce::Font::bold)).withExtraKerningFactor (0.24f);
+    const auto fl = f.withStyle (juce::Font::plain);
+    const float wK = juce::GlyphArrangement::getStringWidth (f, "KERN"), wL = juce::GlyphArrangement::getStringWidth (fl, "LAB");
+    const float total = 2.0f * R + 8.0f + wK + 1.0f + wL;
+    const float cx = centreX - 0.5f * total + R;
+    auto diamond = [] (float x, float y, float h) {
+        juce::Path d;
+        d.startNewSubPath (x, y - h); d.lineTo (x + h, y); d.lineTo (x, y + h); d.lineTo (x - h, y); d.closeSubPath();
+        return d;
+    };
+    const juce::ColourGradient grad (c0, cx - R, cy - R, c1, cx + R, cy + R, false);
+    g.setGradientFill (grad);
+    g.setOpacity (0.10f);
+    g.fillPath (diamond (cx, cy, R));
+    g.setOpacity (1.0f);
+    g.setGradientFill (grad);
+    g.strokePath (diamond (cx, cy, R), juce::PathStrokeType (1.1f, juce::PathStrokeType::mitered, juce::PathStrokeType::square));
+    g.setColour (c0.interpolatedWith (c1, 0.5f).withAlpha (0.22f));
+    g.fillPath (diamond (cx, cy, r + 2.2f));
+    g.setGradientFill (grad);
+    g.fillPath (diamond (cx, cy, r));
+    const float x0 = cx + R + 8.0f, top = cy - 0.5f * kBarH;
+    g.setFont (f);
+    g.setColour (juce::Colours::white.withAlpha (0.88f));
+    g.drawText ("KERN", juce::Rectangle<float> (x0, top, wK + 4.0f, (float) kBarH), juce::Justification::centredLeft);
+    g.setFont (fl);
+    g.setColour (juce::Colours::white.withAlpha (0.46f));
+    g.drawText ("LAB", juce::Rectangle<float> (x0 + wK + 1.0f, top, wL + 4.0f, (float) kBarH), juce::Justification::centredLeft);
 }
 
 void PteqPanel::paint (juce::Graphics& g)
@@ -782,6 +818,10 @@ void PteqPanel::paint (juce::Graphics& g)
     g.drawHorizontalLine ((int) PH - 1, 0.0f, W);
 
     // the name (our own) in white silkscreen, on the left, like the unit's nameplate
+    g.setColour (col::silk);
+    g.setFont (uiFont (12.0f, true));
+    g.setColour (col::dim);
+    drawSpaced (g, "KERN", { 40.0f, 66.0f, 160.0f, 16.0f }, 4.0f, juce::Justification::centred);
     g.setColour (col::silk);
     g.setFont (uiFont (25.0f, true));
     drawSpaced (g, "PEQ-1", { 40.0f, 84.0f, 160.0f, 30.0f }, 1.5f, juce::Justification::centred);

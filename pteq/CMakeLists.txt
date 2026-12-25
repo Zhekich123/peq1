@@ -13,7 +13,7 @@ target_link_libraries(pteq_core PUBLIC chowdsp::chowdsp_wdf PRIVATE ac_compile_o
 # ---- core_dsp tests
 if(AC_BUILD_TESTS)
     add_executable(pteq_tests tests/test_network.cpp tests/test_realtime.cpp tests/alloc_guard.cpp
-        tests/test_reference.cpp tests/test_golden.cpp tests/test_extras.cpp core_dsp/reference/pteq_circuit.cpp)
+        tests/test_reference.cpp tests/test_golden.cpp tests/test_extras.cpp tests/test_knobs.cpp core_dsp/reference/pteq_circuit.cpp)
     target_include_directories(pteq_tests PRIVATE core_dsp/reference)
     target_compile_definitions(pteq_tests PRIVATE PTEQ_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden" _USE_MATH_DEFINES)
     target_link_libraries(pteq_tests PRIVATE pteq_core Catch2::Catch2WithMain ac_compile_options)
@@ -42,8 +42,8 @@ if(AC_BUILD_PLUGINS)
     endif()
     juce_add_plugin(pteq
         COMPANY_NAME "Kernlab"
-        PRODUCT_NAME "peq1"
-        VERSION 1.0.0
+        PRODUCT_NAME "Kern-PEQ1"
+        VERSION 1.0.1
         PLUGIN_MANUFACTURER_CODE Acln
         PLUGIN_CODE Pq1a
         BUNDLE_ID com.analogclones.peq1

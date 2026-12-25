@@ -69,6 +69,12 @@ public:
 private:
     void pushDelay (const float* x, float* outOrNull, int ch, int n) noexcept;
     void processMain (float* const* channels, int numChannels, int numSamples) noexcept;
+    void processChunk (float* const* channels, int numChannels, int numSamples) noexcept; // fixed settings
+    void applyCurrent (bool redesignPre = true) noexcept; // network values from `current`
+    static constexpr int kGlidePreSteps = 128;      // knob glide: the Live FIR correction is designed every 128 steps (256 samples)
+    int glideStep = 0;
+    static constexpr int kGlideBlock = 2;        // knob glide: network values updated every 2 host samples
+    static constexpr double kGlideMs = 15.0;      // knob glide time constant
     void resetModelState() noexcept; // everything except the delay lines (stereo mode change)
     /** Block input (n <= maxBlock): the delayed dry signal goes to dry[c], stereo mode and drive are applied in place. */
     void extrasIn (float* const* x, int nc, int n) noexcept;
@@ -126,6 +132,6 @@ private:
     bool first = true;
     int latency = 0, factor = 1, maxBlock = 0;
     double fsInternal = 0.0;
-    double outGain = 1.0;
+    double outGain = 1.0, outGainCur = 1.0; // output level: target and the value reached (glides within a block)
 };
 } // namespace pteq

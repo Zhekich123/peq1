@@ -54,7 +54,12 @@ public:
     void reset();
     /** Recomputes the component values. No allocations — may be called from the audio thread. */
     /** preFrom — a network with an already computed Live-mode correction for the same knobs (the other channel): copied. */
-    void setSettings (const Settings& s, const Network* preFrom = nullptr) noexcept;
+    /** redesignPre = false keeps the Live-mode FIR correction as it is (knob glide: it is moved by glidePre*). */
+    void setSettings (const Settings& s, const Network* preFrom = nullptr, bool redesignPre = true) noexcept;
+    /** Knob glide, Live mode: design the FIR correction for `s` as the end of a segment (the current taps are its start). */
+    void glidePreStart (const Settings& s) noexcept;
+    /** Taps at the share `frac` of the segment; with `from` — a copy of that network's taps (the same design). */
+    void glidePreStep (double frac, const Network* from = nullptr) noexcept;
     double process (double x) noexcept;
     /** process() = processOut (nonlinear (processIn (x))): the input before the nonlinearity (Live correction, network, shelves, bell)
         and the output after it (HPF, LPF/delay or Live FIR) — for the stereo path with a shared SIMD nonlinearity. */
@@ -308,13 +313,14 @@ private:
     std::complex<double> linResponse (const LinValues& v, double f, double rate) noexcept;
     static constexpr int kPreMax = 64;
     static void solveSmall (double (&A)[kPreMax][kPreMax], double (&b)[kPreMax], double* x, int M) noexcept;
-    void designPre (const Settings& s) noexcept;
+    void designPre (const Settings& s, double* out = nullptr) noexcept;
     // Live mode: the linear network as an IIR (instead of traversing the WDF tree) — the same response
     void designIir (const LinValues& v) noexcept;
     double iirB[8] {}, iirA[8] {}, iirZ[8] {};
     int iirOrder = 1;
     bool iirOn = false, useIirInLive = true;
     double preH[kPreMax] {}, preHist[2 * kPreMax] {};
+    double preOld[kPreMax] {}, preNew[kPreMax] {}; // knob glide: start and end of the FIR correction segment
     int preLen = 0, preCenter = 0, prePos = 0;
     double preRefRate = 0.0, preBase = 48000.0;
     bool preOn = false;

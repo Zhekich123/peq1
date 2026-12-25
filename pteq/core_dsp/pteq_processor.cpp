@@ -269,18 +269,109 @@ void Processor::extrasOut (float* const* x, int nc, int n) noexcept
         fadeState = 0;
 }
 
+void Processor::applyCurrent (bool redesignPre) noexcept
+{
+    net[0].setSettings (current, nullptr, redesignPre);
+    for (size_t c = 1; c < net.size(); ++c)
+        net[c].setSettings (current, &net[0], redesignPre); // the Live-mode correction is computed once
+    outGain = current.outputOff ? 0.0 : std::pow (10.0, current.outputDb / 20.0);
+    net[0].syncStereoNl (snl); // model version and the coefficients that depend on it (states as they were)
+}
+
+namespace
+{
+    /** Knob values that glide (switches, the model version and on/off jump). */
+    double* glideField (Settings& s, int i) noexcept
+    {
+        switch (i)
+        {
+            case 0: return &s.lfBoost;
+            case 1: return &s.lfAtten;
+            case 2: return &s.hfBoost;
+            case 3: return &s.hfQ;
+            case 4: return &s.hfAtten;
+            default: return &s.outputDb;
+        }
+    }
+    constexpr int kGlideFields = 6;
+} // namespace
+
 void Processor::processMain (float* const* channels, int numChannels, int numSamples) noexcept
 {
-    if (first || ! (pending == current))
+    if (first)
     {
-        current = pending;
-        net[0].setSettings (current);
-        for (size_t c = 1; c < net.size(); ++c)
-            net[c].setSettings (current, &net[0]); // the Live-mode correction is computed once
-        outGain = current.outputOff ? 0.0 : std::pow (10.0, current.outputDb / 20.0);
-        net[0].syncStereoNl (snl); // model version and the coefficients that depend on it (states as they were)
+        current = pending; // a new instance or after reset: straight to the target
+        applyCurrent();
+        outGainCur = outGain;
         first = false;
     }
+    else if (! (pending == current))
+    {
+        // switches jump; the knobs keep their current values and glide below
+        Settings t = pending;
+        for (int k = 0; k < kGlideFields; ++k)
+            *glideField (t, k) = *glideField (current, k);
+        if (! (t == current))
+        {
+            current = t;
+            applyCurrent();
+        }
+    }
+    if (pending == current)
+    {
+        processChunk (channels, numChannels, numSamples);
+        return;
+    }
+    // knob moves: the network values follow the knob in steps of kGlideBlock host samples, each step an exponential approach
+    // (time constant kGlideMs); the last step lands exactly on the target, so at rest the sound is the same as before
+    for (int done = 0; done < numSamples;)
+    {
+        const int n = std::min (kGlideBlock, numSamples - done);
+        const double a = 1.0 - std::exp (-n / (kGlideMs * 1e-3 * hostRate));
+        for (int k = 0; k < kGlideFields; ++k)
+        {
+            double& c = *glideField (current, k);
+            const double tg = *glideField (pending, k), span = k == 5 ? 24.0 : 1.0;
+            c += (tg - c) * a;
+            if (std::abs (tg - c) < 1e-4 * span)
+                c = tg;
+        }
+        if (pending == current)
+        {
+            applyCurrent(); // the exact design for the target (at rest the sound is as before)
+            glideStep = 0;
+        }
+        else
+        {
+            // the FIR correction (Live mode) is designed once per kGlidePreSteps steps; its taps move in between
+            if (glideStep % kGlidePreSteps == 0)
+            {
+                Settings end = current; // the knob values at the end of this segment
+                for (int k = 0; k < kGlideFields; ++k)
+                {
+                    double& c = *glideField (end, k);
+                    const double tg = *glideField (pending, k);
+                    c = tg + (c - tg) * std::pow (1.0 - a, kGlidePreSteps - 1);
+                }
+                net[0].glidePreStart (end);
+            }
+            ++glideStep;
+            const int st = (glideStep - 1) % kGlidePreSteps + 1;
+            applyCurrent (false);
+            net[0].glidePreStep (static_cast<double> (st) / kGlidePreSteps);
+            for (size_t c = 1; c < net.size(); ++c)
+                net[c].glidePreStep (0.0, &net[0]);
+        }
+        float* x[kMaxChannels] {};
+        for (int c = 0; c < numChannels; ++c)
+            x[c] = channels[c] + done;
+        processChunk (x, numChannels, n);
+        done += n;
+    }
+}
+
+void Processor::processChunk (float* const* channels, int numChannels, int numSamples) noexcept
+{
     const bool passThrough = bypassed || ! current.power;
 
     if (numChannels == 2 && ! passThrough)
@@ -321,10 +412,23 @@ void Processor::processMain (float* const* channels, int numChannels, int numSam
                 }
             os2.downsample (up, l, r, n);
             outputStage2 (l, r, n);
-            for (int i = 0; i < n; ++i)
+            if (outGainCur == outGain)
+                for (int i = 0; i < n; ++i)
+                {
+                    l[i] = static_cast<float> (l[i] * outGain);
+                    r[i] = static_cast<float> (r[i] * outGain);
+                }
+            else
             {
-                l[i] = static_cast<float> (l[i] * outGain);
-                r[i] = static_cast<float> (r[i] * outGain);
+                // the output level glides linearly across the block to its new value
+                const double g0 = outGainCur, dg = (outGain - g0) / n;
+                for (int i = 0; i < n; ++i)
+                {
+                    const double g = g0 + dg * (i + 1);
+                    l[i] = static_cast<float> (l[i] * g);
+                    r[i] = static_cast<float> (r[i] * g);
+                }
+                outGainCur = outGain;
             }
             hostLp.process (l, 0, n);
             hostLp.process (r, 1, n);
@@ -356,8 +460,17 @@ void Processor::processMain (float* const* channels, int numChannels, int numSam
                     up[i] = nw.process (up[i]);
                 os[static_cast<size_t> (c)].downsample (up, blk, n);
                 outputStage (blk, c, n);
-                for (int i = 0; i < n; ++i)
-                    blk[i] = static_cast<float> (blk[i] * outGain);
+                if (outGainCur == outGain)
+                    for (int i = 0; i < n; ++i)
+                        blk[i] = static_cast<float> (blk[i] * outGain);
+                else
+                {
+                    const double g0 = outGainCur, dg = (outGain - g0) / n;
+                    for (int i = 0; i < n; ++i)
+                        blk[i] = static_cast<float> (blk[i] * (g0 + dg * (i + 1)));
+                    if (c + 1 == numChannels)
+                        outGainCur = outGain;
+                }
                 hostLp.process (blk, c, n);
             }
             done += n;
