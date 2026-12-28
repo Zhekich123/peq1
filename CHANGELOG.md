@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — 2026-12-28
+- Windows 10/11 x64 (beta): VST3 and CLAP, nothing else to install. Please report problems in
+  [Issues](https://github.com/Zhekich123/peq1/issues).
+- After a project was loaded, Drive, Mix and the stereo mode could glide from their defaults to the saved values during
+  the first moments of playback or of a render. The saved values now apply from the first sample. With these controls at
+  their defaults the sound is exactly the same as in 1.0.1.
+
 ## 1.0.1 — 2026-12-25
 - The plug-in is now called **Kern-PEQ1** (it was `peq1`). The plug-in identity did not change: saved projects open
   with the new version. Delete the old `peq1` files when updating, so the plug-in is not listed twice.

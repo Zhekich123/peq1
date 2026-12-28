@@ -84,6 +84,11 @@ void Processor::reset()
     for (auto& d : dryLine)
         std::fill (d.begin(), d.end(), 0.0f);
     dryPos.fill (0);
+    snapExtras();
+}
+
+void Processor::snapExtras() noexcept
+{
     // extra features: straight to the target, no transitions
     mixCur = extrasTarget.mix;
     driveCur = std::pow (10.0, extrasTarget.driveDb / 20.0);
@@ -127,6 +132,8 @@ void Processor::process (float* const* channels, int numChannels, int numSamples
 {
     numChannels = std::min (numChannels, kMaxChannels);
     const bool pass = bypassed || ! pending.power;
+    if (first)
+        snapExtras(); // nothing heard yet (a project just loaded): the saved values from the first sample, no glide
     for (int done = 0; done < numSamples;)
     {
         const int n = std::min (maxBlock, numSamples - done);

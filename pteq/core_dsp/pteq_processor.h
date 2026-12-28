@@ -76,6 +76,7 @@ private:
     static constexpr int kGlideBlock = 2;        // knob glide: network values updated every 2 host samples
     static constexpr double kGlideMs = 15.0;      // knob glide time constant
     void resetModelState() noexcept; // everything except the delay lines (stereo mode change)
+    void snapExtras() noexcept; // mix, drive and stereo mode straight to the target
     /** Block input (n <= maxBlock): the delayed dry signal goes to dry[c], stereo mode and drive are applied in place. */
     void extrasIn (float* const* x, int nc, int n) noexcept;
     /** Block output: drive compensation, stereo mode decoding, mix, transition between modes. */

@@ -1,5 +1,9 @@
 # pteq — changes to sound and parameters
 
+## 1.0.2 (2026-12-28, no new model version)
+- Drive, Mix and the stereo mode saved in a project apply from the first sample after loading; before, they glided from the
+  defaults. With the defaults the sound is unchanged (golden files pass).
+
 ## 1.0.1 (2026-12-25, no new model version)
 - Knob moves are click-free: the knob values glide to the new position (about 15 ms) and the network follows in small
   steps, the output level ramps smoothly. Before, every change was applied in one step per block and dragging a knob

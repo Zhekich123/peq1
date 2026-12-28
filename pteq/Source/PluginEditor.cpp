@@ -722,6 +722,21 @@ void PteqEditor::setAnalyzerShown (bool on)
     setSize (kW, kBarH + (on ? kSpecH : 0) + kPanelH);
 }
 
+void PteqEditor::parentHierarchyChanged()
+{
+   #if JUCE_WINDOWS
+    // CLAP: the wrapper scales the editor by its transform, and the native window follows the display scale on its own, so
+    // the picture would be scaled twice and cut off. The window stays 1:1 (VST3 sets its wrapper type, CLAP leaves none).
+    if (processor.wrapperType == juce::AudioProcessor::wrapperType_Undefined)
+        if (auto* top = getTopLevelComponent(); top != this)
+            if (auto* peer = top->getPeer())
+            {
+                peer->setCustomPlatformScaleFactor (1.0);
+                peer->setBounds (top->getBounds(), false);
+            }
+   #endif
+}
+
 void PteqEditor::resized()
 {
     spectrum.setBounds (0, kBarH, kW, kSpecH);

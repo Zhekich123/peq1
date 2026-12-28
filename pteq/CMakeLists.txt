@@ -43,7 +43,7 @@ if(AC_BUILD_PLUGINS)
     juce_add_plugin(pteq
         COMPANY_NAME "Kernlab"
         PRODUCT_NAME "Kern-PEQ1"
-        VERSION 1.0.1
+        VERSION 1.0.2
         PLUGIN_MANUFACTURER_CODE Acln
         PLUGIN_CODE Pq1a
         BUNDLE_ID com.analogclones.peq1

@@ -300,6 +300,31 @@ TEST_CASE ("Mix, Drive and stereo mode transitions — no clicks", "[extras]")
     CHECK (maxStep < 2.0 * ref);
 }
 
+TEST_CASE ("extras set before the first sound apply from the first sample", "[extras]")
+{
+    // a project just loaded: prepare, then the saved values, then sound; no glide from the defaults
+    pteq::Processor::Extras e;
+    e.driveDb = 9.6;
+    e.mix = 0.8;
+    e.mode = Mode::Mid;
+    auto run = [&] (bool known)
+    {
+        pteq::Processor p;
+        p.setSettings (boosted());
+        if (known)
+            p.setExtras (e); // known before prepare: the reference
+        p.prepare (48000.0, 512);
+        auto l = noise (24000, 5), r = noise (24000, 6);
+        render (p, l, r, 512, [&] (int) { return e; });
+        return l;
+    };
+    const auto cold = run (false), known = run (true);
+    float d = 0.0f;
+    for (size_t i = 0; i < cold.size(); ++i)
+        d = std::max (d, std::abs (cold[i] - known[i]));
+    CHECK (d == 0.0f);
+}
+
 TEST_CASE ("extras: process() does not allocate", "[extras][realtime]")
 {
     pteq::Processor p;

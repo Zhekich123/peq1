@@ -109,6 +109,7 @@ public:
     ~PteqEditor() override;
     void paint (juce::Graphics&) override;
     void resized() override;
+    void parentHierarchyChanged() override;
 
     // the panel has the reference window size; on top — the mode strip and the analyzer (user decision 11.12)
     static constexpr int kW = 950, kPanelH = 300, kSpecH = 260, kBarH = 34;
