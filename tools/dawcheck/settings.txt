@@ -1,0 +1,11 @@
+Low Freq=0.66666667
+LF Boost=0.6
+LF Atten=0.3
+High Freq=0.66666667
+HF Boost=0.5
+HF Q=0.4
+HF Atten Freq=0.5
+HF Atten=0.2
+Drive=0.7
+Output=0.45
+Mix=0.8
