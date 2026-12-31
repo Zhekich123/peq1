@@ -278,6 +278,8 @@ void Processor::extrasOut (float* const* x, int nc, int n) noexcept
 
 void Processor::applyCurrent (bool redesignPre) noexcept
 {
+    if (redesignPre)
+        ++fullDesigns;
     net[0].setSettings (current, nullptr, redesignPre);
     for (size_t c = 1; c < net.size(); ++c)
         net[c].setSettings (current, &net[0], redesignPre); // the Live-mode correction is computed once
@@ -333,7 +335,7 @@ void Processor::processMain (float* const* channels, int numChannels, int numSam
     // (time constant kGlideMs); the last step lands exactly on the target, so at rest the sound is the same as before
     for (int done = 0; done < numSamples;)
     {
-        const int n = std::min (kGlideBlock, numSamples - done);
+        int n = std::min (kGlideBlock, numSamples - done);
         const double a = 1.0 - std::exp (-n / (kGlideMs * 1e-3 * hostRate));
         for (int k = 0; k < kGlideFields; ++k)
         {
@@ -347,6 +349,7 @@ void Processor::processMain (float* const* channels, int numChannels, int numSam
         {
             applyCurrent(); // the exact design for the target (at rest the sound is as before)
             glideStep = 0;
+            n = numSamples - done; // arrived: the rest of the block in one piece, not a full design every two samples
         }
         else
         {

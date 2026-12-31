@@ -65,6 +65,8 @@ public:
     int latencySamples() const noexcept { return latency; }
     int oversamplingFactor() const noexcept { return factor; }
     double internalRate() const noexcept { return fsInternal; }
+    /** How many times the whole network has been designed (it is costly) — for the load tests. */
+    int fullDesignCount() const noexcept { return fullDesigns; }
 
 private:
     void pushDelay (const float* x, float* outOrNull, int ch, int n) noexcept;
@@ -73,6 +75,7 @@ private:
     void applyCurrent (bool redesignPre = true) noexcept; // network values from `current`
     static constexpr int kGlidePreSteps = 128;      // knob glide: the Live FIR correction is designed every 128 steps (256 samples)
     int glideStep = 0;
+    int fullDesigns = 0;
     static constexpr int kGlideBlock = 2;        // knob glide: network values updated every 2 host samples
     static constexpr double kGlideMs = 15.0;      // knob glide time constant
     void resetModelState() noexcept; // everything except the delay lines (stereo mode change)

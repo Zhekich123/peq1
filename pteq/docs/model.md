@@ -407,3 +407,10 @@ one Newton system.
   (30 ms) and the output returns (20 ms). The model is not reset: a reset caused a transient burst with strong LF boost.
 - **EQ curve on the analyzer** — the impulse response of the same model (a separate instance, 48 kHz, Live, 1e−4
   impulse, 32768 samples) at the current knobs and Mix. It is not a formula-based approximation.
+
+## Smooth display and the end of a knob glide (31.12)
+- Window: `VBlankAttachment` instead of a 30 Hz timer; `AnalyzerReader` reads the sound at an even pace; the ballistics follow the real
+  frame time; `ModelMeter` (a thread of the editor) measures the curve and the harmonics, the window only takes finished results and
+  glides the curve to them (20 ms). `tools/ui_bench.cpp` (target `pteq_ui_bench`, macOS): turning a knob 16 -> 60 frames/s, no late frames.
+- Processor: when the glide reaches the target, the rest of the block is processed in one piece. It used to go on in two-sample steps with a
+  full design each: up to 230 % of the block time at 2048 samples, now 8 %. Test "a knob arriving at its target costs one design".

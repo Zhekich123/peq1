@@ -291,49 +291,93 @@ void SegmentedChoice::resized()
         buttons[i]->setBounds (juce::roundToInt (i * w), 0, juce::roundToInt ((i + 1) * w) - juce::roundToInt (i * w) - 2, getHeight());
 }
 
-// ---------------------------------------------------------------- SpectrumView
-SpectrumView::SpectrumView (PteqAudioProcessor& p) : proc (p)
+// ---------------------------------------------------------------- ModelMeter
+ModelMeter::ModelMeter() : juce::Thread ("Kern-PEQ1 curve")
 {
-    win.resize ((size_t) kN);
-    for (int i = 0; i < kN; ++i)
-        win[(size_t) i] = 0.5f - 0.5f * std::cos (2.0f * juce::MathConstants<float>::pi * (float) i / (float) kN);
-    buf.assign ((size_t) (2 * kN), 0.0f);
-    for (auto& s : specDb)
-        s.assign ((size_t) (kN / 2 + 1), -140.0f);
-    // model for the curve: 48 kHz, Live mode (the curve matches Render to hundredths of a dB)
+    // 48 kHz, Live mode (the curve matches Render to hundredths of a dB)
     curveProc.setMinInternalRate (96000.0);
     curveProc.prepare (48000.0, 1024);
     harmProc.setMinInternalRate (96000.0);
     harmProc.prepare (48000.0, 960);
-    setOpaque (true);
 }
 
-SpectrumView::~SpectrumView() { setActive (false); }
+ModelMeter::~ModelMeter() { stop(); }
 
-void SpectrumView::setActive (bool on)
+void ModelMeter::start() { startThread (juce::Thread::Priority::low); }
+
+void ModelMeter::stop() { stopThread (2000); }
+
+void ModelMeter::ask (const Job& j)
 {
-    proc.setAnalyzerActive (on);
-    if (on)
-        startTimerHz (30);
-    else
-        stopTimer();
+    {
+        const juce::ScopedLock sl (lock);
+        wanted = j;
+        asked = true;
+    }
+    notify();
 }
 
-float SpectrumView::xOf (double f) const { return 44.0f + freqToNorm (f) * ((float) getWidth() - 88.0f); }
-
-void SpectrumView::updateCurve()
+bool ModelMeter::take (std::vector<float>& curveDb, bool& curveNew, Harmonics& h, bool& harmNew)
 {
-    auto s = proc.currentSettings();
-    const double mix = proc.apvts.getRawParameterValue ("mix")->load() / 100.0;
-    if (curveValid && s == curveSettings && mix == curveMix)
-        return;
-    curveSettings = s;
-    curveMix = mix;
+    const juce::ScopedLock sl (lock);
+    curveNew = curveReady;
+    harmNew = harmReady;
+    if (curveReady)
+        curveDb = curve;
+    if (harmReady)
+        h = harm;
+    curveReady = harmReady = false;
+    return curveNew || harmNew;
+}
+
+void ModelMeter::run()
+{
+    const juce::ScopedNoDenormals noDenormals;
+    Job lastCurve, lastHarm;
+    bool curveKnown = false, harmKnown = false;
+    while (! threadShouldExit())
+    {
+        Job j;
+        bool have;
+        {
+            const juce::ScopedLock sl (lock);
+            j = wanted;
+            have = asked;
+            asked = false;
+        }
+        if (! have)
+        {
+            wait (-1);
+            continue;
+        }
+        if (! curveKnown || ! (j.settings == lastCurve.settings) || j.mix != lastCurve.mix)
+        {
+            auto c = measureCurve (j);
+            const juce::ScopedLock sl (lock);
+            curve.swap (c);
+            curveReady = curveKnown = true;
+            lastCurve = j;
+        }
+        if (threadShouldExit())
+            break;
+        if (j.harmonics && (! harmKnown || ! (j.settings == lastHarm.settings) || j.mix != lastHarm.mix || j.drive != lastHarm.drive || j.level != lastHarm.level))
+        {
+            const auto h = measureHarmonics (j);
+            const juce::ScopedLock sl (lock);
+            harm = h;
+            harmReady = harmKnown = true;
+            lastHarm = j;
+        }
+    }
+}
+
+std::vector<float> ModelMeter::measureCurve (const Job& j)
+{
     // impulse response of the model (low level — the linear part, like the EQ curve), then FFT
-    constexpr int order = 15, n = 1 << order;
+    constexpr int n = 1 << kCurveOrder;
     pteq::Processor::Extras e;
-    e.mix = mix;
-    curveProc.setSettings (s);
+    e.mix = j.mix;
+    curveProc.setSettings (j.settings);
     curveProc.setExtras (e);
     curveProc.reset();
     std::vector<float> l ((size_t) n, 0.0f), r ((size_t) n, 0.0f), spec ((size_t) (2 * n), 0.0f);
@@ -346,48 +390,31 @@ void SpectrumView::updateCurve()
     }
     for (int i = 0; i < n; ++i)
         spec[(size_t) i] = l[(size_t) i] / amp;
-    juce::dsp::FFT f (order);
-    f.performFrequencyOnlyForwardTransform (spec.data(), true);
-    const int pts = 400;
-    curveF.resize ((size_t) pts);
-    curveDb.resize ((size_t) pts);
-    for (int i = 0; i < pts; ++i)
+    curveFft.performFrequencyOnlyForwardTransform (spec.data(), true);
+    std::vector<float> out ((size_t) kPoints);
+    for (int i = 0; i < kPoints; ++i)
     {
-        const double fr = 20.0 * std::pow (1000.0, (double) i / (pts - 1));
-        const double bin = fr * n / 48000.0;
+        const double bin = freqOf (i) * n / 48000.0;
         const int b0 = (int) bin;
         const double t = bin - b0;
         const double m = spec[(size_t) b0] * (1.0 - t) + spec[(size_t) b0 + 1] * t;
-        curveF[(size_t) i] = fr;
-        curveDb[(size_t) i] = (float) (20.0 * std::log10 (std::max (m, 1.0e-9)));
+        out[(size_t) i] = (float) (20.0 * std::log10 (std::max (m, 1.0e-9)));
     }
-    curveValid = true;
-    repaint();
+    return out;
 }
 
-void SpectrumView::updateHarmonics()
+ModelMeter::Harmonics ModelMeter::measureHarmonics (const Job& j)
 {
-    // the tone level follows the input (1 dB steps), limits −24…+12 dBFS; without input — 0 dBFS
-    const float lvl = inLevel > -60.0f ? juce::jlimit (-24.0f, 12.0f, std::round (inLevel)) : 0.0f;
-    const auto s = proc.currentSettings();
-    const double drive = proc.apvts.getRawParameterValue ("drive")->load();
-    const double mix = proc.apvts.getRawParameterValue ("mix")->load() / 100.0;
-    if (harmValid && s == harmSettings && drive == harmDrive && mix == harmMix && lvl == harmLevel)
-        return;
-    harmSettings = s;
-    harmDrive = drive;
-    harmMix = mix;
-    harmLevel = lvl;
     pteq::Processor::Extras e;
-    e.mix = mix;
-    e.driveDb = drive;
-    harmProc.setSettings (s);
+    e.mix = j.mix;
+    e.driveDb = j.drive;
+    harmProc.setSettings (j.settings);
     harmProc.setExtras (e);
     harmProc.reset();
     // 0.4 s of a 100 Hz tone (settling of the window and envelopes), analysis over the last 10 periods (exactly 4800 samples)
     constexpr int blk = 960, nb = 20, P = 480, nA = 10 * P;
     std::vector<float> l ((size_t) blk), r ((size_t) blk), tail ((size_t) nA);
-    const double a = std::pow (10.0, lvl / 20.0), w = 2.0 * juce::MathConstants<double>::pi * 100.0 / 48000.0;
+    const double a = std::pow (10.0, j.level / 20.0), w = 2.0 * juce::MathConstants<double>::pi * 100.0 / 48000.0;
     for (int b = 0; b < nb; ++b)
     {
         for (int i = 0; i < blk; ++i)
@@ -405,63 +432,217 @@ void SpectrumView::updateHarmonics()
             re += tail[(size_t) i] * std::cos (w * k * i), im += tail[(size_t) i] * std::sin (w * k * i);
         return std::sqrt (re * re + im * im) * 2.0 / nA;
     };
+    Harmonics h;
+    h.level = j.level;
     const double h1 = std::max (amp (1), 1.0e-12);
     double sum = 0.0;
     for (int k = 2; k <= 7; ++k)
     {
         const double hk = amp (k);
         sum += hk * hk;
-        harmDb[(size_t) k - 2] = (float) (20.0 * std::log10 (std::max (hk / h1, 1.0e-9)));
+        h.db[(size_t) k - 2] = (float) (20.0 * std::log10 (std::max (hk / h1, 1.0e-9)));
     }
-    harmThd = (float) (10.0 * std::log10 (std::max (sum / (h1 * h1), 1.0e-18)));
-    harmValid = true;
+    h.thd = (float) (10.0 * std::log10 (std::max (sum / (h1 * h1), 1.0e-18)));
+    return h;
+}
+
+// ---------------------------------------------------------------- SpectrumView
+SpectrumView::SpectrumView (PteqAudioProcessor& p) : proc (p)
+{
+    win.resize ((size_t) kN);
+    for (int i = 0; i < kN; ++i)
+        win[(size_t) i] = 0.5f - 0.5f * std::cos (2.0f * juce::MathConstants<float>::pi * (float) i / (float) kN);
+    buf.assign ((size_t) (2 * kN), 0.0f);
+    power.assign ((size_t) (kN / 2 + 1), 0.0f);
+    for (auto& s : specDb)
+        s.assign ((size_t) (kN / 2 + 1), -140.0f);
+    setOpaque (true);
+}
+
+SpectrumView::~SpectrumView() { setActive (false); }
+
+void SpectrumView::setActive (bool on)
+{
+    proc.setAnalyzerActive (on);
+    if (on == (vblank != nullptr))
+        return;
+    if (on)
+    {
+        reader = {};
+        lastFrame = 0.0;
+        askedAny = false;
+        meter.start();
+        vblank = std::make_unique<juce::VBlankAttachment> (this, [this] (double t) { onFrame (t); });
+    }
+    else
+    {
+        vblank.reset();
+        meter.stop();
+    }
+}
+
+float SpectrumView::xOf (double f) const { return 44.0f + freqToNorm (f) * ((float) getWidth() - 88.0f); }
+
+void SpectrumView::askModel()
+{
+    ModelMeter::Job j;
+    j.settings = proc.currentSettings();
+    j.mix = proc.apvts.getRawParameterValue ("mix")->load() / 100.0;
+    j.drive = proc.apvts.getRawParameterValue ("drive")->load();
+    // the tone level follows the input (1 dB steps), limits −24…+12 dBFS; without input — 0 dBFS
+    j.level = inLevel > -60.0f ? juce::jlimit (-24.0f, 12.0f, std::round (inLevel)) : 0.0f;
+    const bool curve = ! askedAny || ! (j.settings == asked.settings) || j.mix != asked.mix;
+    const bool harmonics = harmShown && (! harmValid || curve || j.drive != asked.drive || j.level != asked.level || ! asked.harmonics);
+    // harmonics — at most 10 times a second and only when the knobs or the level change
+    j.harmonics = harmonics && sinceHarm >= 0.1;
+    if (! curve && ! j.harmonics)
+        return;
+    if (j.harmonics)
+        sinceHarm = 0.0;
+    asked = j;
+    askedAny = true;
+    meter.ask (j);
+}
+
+void SpectrumView::onFrame (double t)
+{
+    double dt = t - lastFrame;
+    if (lastFrame > 0.0 && dt < 0.0005) return;         // the same refresh reported twice
+    if (lastFrame <= 0.0 || dt > 0.25) dt = 1.0 / 60.0; // the first one, or the window was away
+    lastFrame = t;
+    sinceHarm += dt;
+    updateSpectrum (dt);
+    askModel();
+    bool curveNew = false, harmNew = false;
+    meter.take (curveTarget, curveNew, harm, harmNew);
+    harmValid = harmValid || harmNew;
+    if (curveDb.size() != curveTarget.size())
+        curveDb = curveTarget;
+    const float k = (float) (1.0 - std::exp (-dt / 0.02)); // the curve glides from one measurement to the next
+    for (size_t i = 0; i < curveDb.size(); ++i)
+    {
+        const float d = curveTarget[i] - curveDb[i];
+        curveDb[i] = std::abs (d) < 0.005f ? curveTarget[i] : curveDb[i] + k * d;
+    }
     repaint();
 }
 
-void SpectrumView::timerCallback()
+void SpectrumView::updateSpectrum (double seconds)
 {
-    updateCurve();
-    if (harmShown && ++harmTick >= 3) // harmonics — at most 10 times a second and only when knobs or level change
-    {
-        harmTick = 0;
-        updateHarmonics();
-    }
     const double r = proc.getPreparedRate();
     rate = r > 0.0 ? r : 48000.0;
-    const int w = proc.readAnalyzer (0, buf.data(), kN);
-    const bool fresh = w != lastWrite;
-    lastWrite = w;
+    if (columnsWidth != getWidth() || columnsRate != rate)
+        buildColumns();
+    const bool fresh = reader.advance (proc.analyzerWritten(), rate, seconds);
+    silence = fresh ? 0.0 : silence + seconds;
+    const double steps = 30.0 * seconds; // the ballistics are given per 1/30 s
+    const float up = (float) (1.0 - std::pow (0.4, steps)), down = (float) (1.0 - std::pow (0.75, steps)), slowest = (float) (0.4 * steps);
     for (int k = 0; k < 2; ++k)
     {
         auto& s = specDb[(size_t) k];
         if (! fresh)
         {
-            for (auto& v : s)
-                v = juce::jmax (-140.0f, v - 2.0f); // audio stopped — fades out smoothly
-            continue;
+            if (silence > 0.2) // audio stopped — fades out smoothly; a single gap between blocks is not a stop
+                for (auto& v : s)
+                    v = juce::jmax (-140.0f, v - (float) (2.0 * steps));
         }
-        proc.readAnalyzer (k, buf.data(), kN);
-        if (k == 0)
+        else
         {
-            double e = 0.0;
-            for (int i = kN / 2; i < kN; ++i)
-                e += (double) buf[(size_t) i] * buf[(size_t) i];
-            inLevel = (float) (10.0 * std::log10 (std::max (e / (kN / 2) * 2.0, 1.0e-20))); // peak of a sine of the same power
+            proc.readAnalyzer (k, buf.data(), kN, reader.end);
+            if (k == 0)
+            {
+                double e = 0.0;
+                for (int i = kN / 2; i < kN; ++i)
+                    e += (double) buf[(size_t) i] * buf[(size_t) i];
+                inLevel = (float) (10.0 * std::log10 (std::max (e / (kN / 2) * 2.0, 1.0e-20))); // peak of a sine of the same power
+            }
+            juce::FloatVectorOperations::multiply (buf.data(), win.data(), kN);
+            std::fill (buf.begin() + kN, buf.end(), 0.0f);
+            fft.performFrequencyOnlyForwardTransform (buf.data(), true);
+            const float norm = 4.0f / (float) kN; // a sine of amplitude 1 (Hann window) = 0 dBFS
+            for (int i = 0; i <= kN / 2; ++i)
+            {
+                const float db = 20.0f * std::log10 (juce::jmax (1.0e-9f, buf[(size_t) i] * norm));
+                float& v = s[(size_t) i];
+                // ballistics: fast up but not instant (~50 ms), smooth down (~12 dB/s) — no flicker or sharp peaks
+                v = db > v ? v + up * (db - v) : juce::jmax (db, v + down * (db - v), v - slowest);
+            }
         }
-        for (int i = 0; i < kN; ++i)
-            buf[(size_t) i] *= win[(size_t) i];
-        std::fill (buf.begin() + kN, buf.end(), 0.0f);
-        fft.performFrequencyOnlyForwardTransform (buf.data(), true);
-        const float norm = 4.0f / (float) kN; // a sine of amplitude 1 (Hann window) = 0 dBFS
-        for (int i = 0; i <= kN / 2; ++i)
+        // the line: power is smoothed in frequency with a Gaussian window (buildColumns), then with the neighbours
+        for (size_t i = 0; i < power.size(); ++i)
+            power[i] = std::exp (0.23025851f * s[i]);
+        auto& line = lineDb[(size_t) k];
+        line.resize (columns.size());
+        for (size_t c = 0; c < columns.size(); ++c)
         {
-            const float db = 20.0f * std::log10 (juce::jmax (1.0e-9f, buf[(size_t) i] * norm));
-            float& v = s[(size_t) i];
-            // ballistics: fast up but not instant (~50 ms), smooth down (~12 dB/s) — no flicker or sharp peaks
-            v = db > v ? v + 0.6f * (db - v) : juce::jmax (db, v + 0.25f * (db - v), v - 0.4f);
+            const auto& col = columns[c];
+            if (col.count == 0) // low frequencies: few bins — smooth interpolation between bins
+            {
+                const auto i = (size_t) col.first;
+                const float t = col.t, a0 = s[i - 1], a1 = s[i], a2 = s[i + 1], a3 = s[i + 2];
+                line[c] = a1 + 0.5f * t * (a2 - a0 + t * (2.0f * a0 - 5.0f * a1 + 4.0f * a2 - a3 + t * (3.0f * (a1 - a2) + a3 - a0)));
+            }
+            else
+            {
+                float pw = 0.0f;
+                for (int i = 0; i < col.count; ++i)
+                    pw += weights[(size_t) (col.weight + i)] * power[(size_t) (col.first + i)];
+                line[c] = 10.0f * std::log10 (std::max (pw * col.gain, 1.0e-14f));
+            }
+        }
+        for (int pass = 0; pass < 2; ++pass) // light smoothing with neighbours (1-2-1)
+        {
+            float before = line.empty() ? 0.0f : line[0];
+            for (size_t i = 1; i + 1 < line.size(); ++i)
+            {
+                const float here = line[i];
+                line[i] = 0.25f * before + 0.5f * here + 0.25f * line[i + 1];
+                before = here;
+            }
         }
     }
-    repaint();
+}
+
+// The points of the drawn spectrum, every 3 px. Power is smoothed in frequency with a Gaussian window (σ = 1/12 octave, ±1/4 octave).
+// Normalisation is the sum of weights in Hann noise bandwidths (1.5 bins): a sine reads in dBFS, pink noise as a flat line.
+void SpectrumView::buildColumns()
+{
+    columnsWidth = getWidth();
+    columnsRate = rate;
+    columns.clear();
+    weights.clear();
+    const float left = 44.0f, right = (float) getWidth() - 44.0f;
+    const double sig = 1.0 / 12.0;
+    for (float x = left; x <= right + 0.01f; x += 3.0f)
+    {
+        const double fc = 20.0 * std::pow (1000.0, (x - left) / (right - left));
+        const double b0 = fc * std::pow (2.0, -3.0 * sig) * kN / rate, b1 = fc * std::pow (2.0, 3.0 * sig) * kN / rate;
+        Column c;
+        c.x = x;
+        if (b1 - b0 < 3.0)
+        {
+            const double bc = fc * kN / rate;
+            c.first = juce::jlimit (1, kN / 2 - 2, (int) bc);
+            c.t = (float) (bc - c.first);
+        }
+        else
+        {
+            c.first = (int) std::ceil (b0);
+            c.weight = (int) weights.size();
+            double ws = 0.0;
+            for (int i = c.first; i <= juce::jmin (kN / 2, (int) b1); ++i)
+            {
+                const double d = std::log2 (std::max (i, 1) * rate / kN / fc) / sig, w = std::exp (-0.5 * d * d);
+                weights.push_back ((float) w);
+                ws += w;
+                ++c.count;
+            }
+            // ws / (bandwidth in bins) turns the weighted sum into band power; 1.5 is the Hann noise bandwidth
+            const double band = std::sqrt (2.0 * juce::MathConstants<double>::pi) * sig * std::log (2.0) * fc * kN / rate;
+            c.gain = (float) (band / 1.5 / std::max (ws, 1.0e-30));
+        }
+        columns.push_back (c);
+    }
 }
 
 void SpectrumView::paint (juce::Graphics& g)
@@ -497,49 +678,14 @@ void SpectrumView::paint (juce::Graphics& g)
         g.drawText (juce::String (db), juce::Rectangle<float> (right + 6.0f, ySp ((float) db) - 8.0f, 40.0f, 16.0f),
                     juce::Justification::centredLeft);
 
-    // spectra: input — filled, output — a line. Power is smoothed in frequency with a Gaussian window (σ = 1/12 octave, ±1/4 octave),
-    // points every 3 px are further smoothed with their neighbours and joined with Bézier curves (Catmull–Rom) — no sharp corners.
-    // Normalisation is the sum of weights in Hann noise bandwidths (1.5 bins): a sine reads in dBFS, pink noise as a flat line.
-    auto specPath = [&] (const std::vector<float>& s, bool closed) {
+    // spectra: input — filled, output — a line. The points (updateSpectrum) are joined with Bézier curves (Catmull–Rom) — no sharp corners.
+    auto specPath = [&] (const std::vector<float>& line, bool closed) {
         std::vector<juce::Point<float>> pts;
-        for (float x = left; x <= right + 0.01f; x += 3.0f)
-        {
-            const double fc = 20.0 * std::pow (1000.0, (x - left) / (right - left));
-            const double sig = 1.0 / 12.0;
-            const double lo = fc * std::pow (2.0, -3.0 * sig), hi = fc * std::pow (2.0, 3.0 * sig);
-            const double b0 = lo * kN / rate, b1 = hi * kN / rate;
-            float v;
-            if (b1 - b0 < 3.0) // low frequencies: few bins — smooth interpolation between bins
-            {
-                const double bc = fc * kN / rate;
-                const int i = juce::jlimit (1, kN / 2 - 2, (int) bc);
-                const float t = (float) (bc - i);
-                const float a0 = s[(size_t) i - 1], a1 = s[(size_t) i], a2 = s[(size_t) i + 1], a3 = s[(size_t) i + 2];
-                v = a1 + 0.5f * t * (a2 - a0 + t * (2.0f * a0 - 5.0f * a1 + 4.0f * a2 - a3 + t * (3.0f * (a1 - a2) + a3 - a0)));
-            }
-            else
-            {
-                double pw = 0.0, ws = 0.0;
-                for (int i = (int) std::ceil (b0); i <= juce::jmin (kN / 2, (int) b1); ++i)
-                {
-                    const double d = std::log2 (std::max (i, 1) * rate / kN / fc) / sig;
-                    const double w = std::exp (-0.5 * d * d);
-                    pw += w * std::pow (10.0, s[(size_t) i] / 10.0);
-                    ws += w;
-                }
-                // ws / (bandwidth in bins) turns the weighted sum into band power; 1.5 is the Hann noise bandwidth
-                const double band = std::sqrt (2.0 * juce::MathConstants<double>::pi) * sig * std::log (2.0) * fc * kN / rate;
-                v = (float) (10.0 * std::log10 (std::max (pw / ws * band / 1.5, 1.0e-14)));
-            }
-            pts.push_back ({ x, v });
-        }
-        for (int pass = 0; pass < 2; ++pass) // light smoothing with neighbours (1-2-1)
-        {
-            auto q = pts;
-            for (size_t i = 1; i + 1 < pts.size(); ++i)
-                q[i].y = 0.25f * pts[i - 1].y + 0.5f * pts[i].y + 0.25f * pts[i + 1].y;
-            pts = q;
-        }
+        pts.reserve (line.size());
+        for (size_t i = 0; i < line.size(); ++i)
+            pts.push_back ({ columns[i].x, line[i] });
+        if (pts.empty())
+            return juce::Path();
         for (auto& pt : pts)
             pt.y = juce::jlimit (top, bot, ySp (pt.y));
         juce::Path p;
@@ -560,23 +706,23 @@ void SpectrumView::paint (juce::Graphics& g)
         return p;
     };
     g.setColour (col::input.withAlpha (0.22f));
-    g.fillPath (specPath (specDb[0], true));
+    g.fillPath (specPath (lineDb[0], true));
     g.setColour (col::output.withAlpha (0.75f));
-    g.strokePath (specPath (specDb[1], false), juce::PathStrokeType (1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.strokePath (specPath (lineDb[1], false), juce::PathStrokeType (1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     // EQ response curve
-    if (curveValid)
+    if (! curveDb.empty())
     {
         juce::Path c, fill;
-        for (size_t i = 0; i < curveF.size(); ++i)
+        for (size_t i = 0; i < curveDb.size(); ++i)
         {
-            const float x = xOf (curveF[i]), y = juce::jlimit (top, bot, yEq (curveDb[i]));
+            const float x = xOf (ModelMeter::freqOf ((int) i)), y = juce::jlimit (top, bot, yEq (curveDb[i]));
             if (i == 0)
                 c.startNewSubPath (x, y), fill.startNewSubPath (x, yEq (0.0f)), fill.lineTo (x, y);
             else
                 c.lineTo (x, y), fill.lineTo (x, y);
         }
-        fill.lineTo (xOf (curveF.back()), yEq (0.0f));
+        fill.lineTo (xOf (ModelMeter::freqOf (ModelMeter::kPoints - 1)), yEq (0.0f));
         fill.closeSubPath();
         g.setColour (col::curve.withAlpha (0.12f));
         g.fillPath (fill);
@@ -593,16 +739,16 @@ void SpectrumView::paint (juce::Graphics& g)
         g.drawRoundedRectangle (box, 5.0f, 1.0f);
         g.setFont (uiFont (10.5f, true));
         g.setColour (col::dim);
-        g.drawText ("HARMONICS  100 Hz  " + juce::String (harmLevel, 0) + " dBFS", box.withHeight (16.0f).reduced (8.0f, 0.0f).translated (0.0f, 3.0f),
+        g.drawText ("HARMONICS  100 Hz  " + juce::String (harm.level, 0) + " dBFS", box.withHeight (16.0f).reduced (8.0f, 0.0f).translated (0.0f, 3.0f),
                     juce::Justification::centredLeft);
         g.setColour (col::curve);
-        g.drawText ("THD " + juce::String (harmThd, 1) + " dB", box.withHeight (16.0f).reduced (8.0f, 0.0f).translated (0.0f, 3.0f),
+        g.drawText ("THD " + juce::String (harm.thd, 1) + " dB", box.withHeight (16.0f).reduced (8.0f, 0.0f).translated (0.0f, 3.0f),
                     juce::Justification::centredRight);
         const float bx = box.getX() + 12.0f, bw = 28.0f, gap = 8.0f, by0 = box.getBottom() - 16.0f, bh = box.getHeight() - 40.0f;
         g.setFont (uiFont (10.0f));
         for (int k = 0; k < 6; ++k)
         {
-            const float v = juce::jlimit (-120.0f, -20.0f, harmDb[(size_t) k]);
+            const float v = juce::jlimit (-120.0f, -20.0f, harm.db[(size_t) k]);
             const float hgt = bh * (v + 120.0f) / 100.0f; // scale −120…−20 dBc
             const float x = bx + (float) k * (bw + gap);
             g.setColour (col::grid);
@@ -612,7 +758,7 @@ void SpectrumView::paint (juce::Graphics& g)
             g.setColour (col::dim);
             g.drawText ("H" + juce::String (k + 2), juce::Rectangle<float> (x, by0 + 1.0f, bw, 13.0f), juce::Justification::centred);
             g.setColour (col::silk.withAlpha (0.9f));
-            g.drawText (juce::String (juce::roundToInt (harmDb[(size_t) k])), juce::Rectangle<float> (x - 4.0f, by0 - bh - 1.0f, bw + 8.0f, 12.0f),
+            g.drawText (juce::String (juce::roundToInt (harm.db[(size_t) k])), juce::Rectangle<float> (x - 4.0f, by0 - bh - 1.0f, bw + 8.0f, 12.0f),
                         juce::Justification::centred);
         }
     }
@@ -794,12 +940,15 @@ void PteqPanel::paint (juce::Graphics& g)
     // painted panel: vertical gradient + a light "hammertone" texture (deterministic, vector)
     g.setGradientFill (juce::ColourGradient (col::panelTop, 0.0f, 0.0f, col::panelBot, 0.0f, PH, false));
     g.fillAll();
+    const auto clip = g.getClipBounds().toFloat().expanded (1.0f);
     juce::Random rnd (7);
     for (int i = 0; i < 2200; ++i)
     {
         g.setColour ((i & 1 ? juce::Colours::white : juce::Colours::black).withAlpha (0.03f));
         const float d = 1.5f + rnd.nextFloat() * 3.0f;
-        g.fillEllipse (rnd.nextFloat() * W, rnd.nextFloat() * PH, d, d);
+        const float x = rnd.nextFloat() * W, y = rnd.nextFloat() * PH;
+        if (clip.intersects (juce::Rectangle<float> (x, y, d, d))) // a turned knob redraws only its own piece of the panel
+            g.fillEllipse (x, y, d, d);
     }
     // darkening towards the edges (worn paint)
     g.setGradientFill (juce::ColourGradient (juce::Colours::transparentBlack, W / 2.0f, PH / 2.0f, juce::Colours::black.withAlpha (0.38f), 0.0f, 0.0f, true));

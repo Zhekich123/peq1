@@ -164,10 +164,11 @@ void PteqAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     e.mode = static_cast<pteq::Processor::StereoMode> (juce::jlimit (0, 4, static_cast<int> (pStereoMode->load())));
     dsp.setExtras (e);
     const int nc = buffer.getNumChannels(), ns = buffer.getNumSamples();
-    if (analyzerOn.load (std::memory_order_relaxed))
+    const bool analyzer = analyzerOn.load (std::memory_order_relaxed); // read once: both rings always hold the same moments
+    if (analyzer)
         pushAnalyzer (buffer, 0);
     dsp.process (buffer.getArrayOfWritePointers(), nc, ns);
-    if (analyzerOn.load (std::memory_order_relaxed))
+    if (analyzer)
         pushAnalyzer (buffer, 1);
 }
 
@@ -190,14 +191,11 @@ void PteqAudioProcessor::pushAnalyzer (const juce::AudioBuffer<float>& b, int wh
     wpos.store (w, std::memory_order_release);
 }
 
-int PteqAudioProcessor::readAnalyzer (int which, float* dst, int n) const noexcept
+void PteqAudioProcessor::readAnalyzer (int which, float* dst, int n, uint32_t end) const noexcept
 {
-    // the last n samples (n <= kAnRing / 2); returns the write counter (to check that audio is flowing)
-    const uint32_t w = anWrite[(size_t) which].load (std::memory_order_acquire);
     const auto& ring = anRing[(size_t) which];
     for (int i = 0; i < n; ++i)
-        dst[i] = ring[(w - (uint32_t) n + (uint32_t) i) & (kAnRing - 1)];
-    return (int) w;
+        dst[i] = ring[(end - (uint32_t) n + (uint32_t) i) & (kAnRing - 1)];
 }
 
 juce::AudioProcessorEditor* PteqAudioProcessor::createEditor()

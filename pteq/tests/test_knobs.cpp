@@ -102,3 +102,29 @@ TEST_CASE ("dragging any knob is click-free", "[knobs]")
                 CHECK (moving < std::max (still, -100.0) + 6.0);
             }
 }
+
+// When a gliding knob arrives in the middle of a block, the network is designed for the target once. It used to be designed
+// again every two samples up to the end of the block: with 2048 samples such a block took twice the time there is for it.
+TEST_CASE ("a knob arriving at its target costs one design", "[knobs]")
+{
+    for (const int block : { 128, 512, 2048, 8192 })
+        for (const double step : { 0.001, 0.05, 1.0 })
+        {
+            pteq::Processor p;
+            p.setMinInternalRate (96000.0);
+            p.prepare (kFs, block);
+            std::vector<float> l (static_cast<size_t> (block)), r (l);
+            float* ch[2] = { l.data(), r.data() };
+            pteq::Settings s = base();
+            s.lfBoost = 0.0;
+            p.setSettings (s);
+            p.process (ch, 2, block);
+            const int before = p.fullDesignCount();
+            s.lfBoost = step;
+            p.setSettings (s);
+            for (int i = 0; i < 24000; i += block)
+                p.process (ch, 2, block);
+            INFO ("block " << block << ", step " << step);
+            CHECK (p.fullDesignCount() - before == 1);
+        }
+}

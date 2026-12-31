@@ -4,6 +4,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include "AnalyzerReader.h"
 #include "PluginProcessor.h"
 
 /** Look and feel: everything is drawn as vectors (JUCE paths) — sharp at any display scale (Retina ×2 and above). */
@@ -52,9 +53,55 @@ private:
     juce::ParameterAttachment attach;
 };
 
-/** Spectrum analyzer of the input and output and the EQ response curve at the current knob positions.
-    The spectrum is computed on the UI thread (timer); data from the audio thread comes through a lock-free ring buffer. */
-class SpectrumView final : public juce::Component, private juce::Timer
+/** What the window shows besides the sound: the EQ response and the harmonics at the current knob positions. Both are measured on
+    separate copies of the model, which takes 10-20 ms each, so it is done on a thread of its own and the drawing never waits. */
+class ModelMeter final : private juce::Thread
+{
+public:
+    struct Job
+    {
+        pteq::Settings settings;
+        double mix = 1.0, drive = 0.0;
+        float level = 0.0f; // level of the tone for the harmonics, dBFS
+        bool harmonics = true;
+    };
+    struct Harmonics
+    {
+        std::array<float, 6> db {}; // H2…H7, dBc
+        float thd = -200.0f, level = 0.0f;
+    };
+    static constexpr int kPoints = 400;
+
+    ModelMeter();
+    ~ModelMeter() override;
+    void start();
+    void stop();
+    /** The newest knob positions (a job that has not been started yet is replaced). */
+    void ask (const Job&);
+    /** The finished results, if new: true when something was taken. */
+    bool take (std::vector<float>& curveDb, bool& curveNew, Harmonics& harm, bool& harmNew);
+    static double freqOf (int point) { return 20.0 * std::pow (1000.0, (double) point / (kPoints - 1)); }
+
+private:
+    void run() override;
+    std::vector<float> measureCurve (const Job&);
+    Harmonics measureHarmonics (const Job&);
+
+    juce::CriticalSection lock; // between the window and this thread only, held for a copy
+    Job wanted;
+    bool asked = false;
+    std::vector<float> curve;
+    Harmonics harm;
+    bool curveReady = false, harmReady = false;
+    // used by the thread only
+    static constexpr int kCurveOrder = 15;
+    pteq::Processor curveProc, harmProc;
+    juce::dsp::FFT curveFft { kCurveOrder };
+};
+
+/** Spectrum analyzer of the input and output and the EQ response curve at the current knob positions. Everything moves in step
+    with the screen; data from the audio thread comes through a lock-free ring buffer. */
+class SpectrumView final : public juce::Component
 {
 public:
     explicit SpectrumView (PteqAudioProcessor&);
@@ -64,8 +111,10 @@ public:
     void setHarmonicsShown (bool on) { harmShown = on; repaint(); }
 
 private:
-    void timerCallback() override;
-    void updateCurve();
+    void onFrame (double timestamp);
+    void askModel();
+    void updateSpectrum (double seconds);
+    void buildColumns();
     float xOf (double f) const;
     static constexpr int kOrder = 13, kN = 1 << kOrder;
 
@@ -73,26 +122,32 @@ private:
     juce::dsp::FFT fft { kOrder };
     std::vector<float> win, buf;
     std::array<std::vector<float>, 2> specDb; // smoothed spectrum, dBFS per bin
-    std::vector<float> curveDb;               // EQ response per screen point (logarithmic axis)
-    std::vector<double> curveF;
-    void updateHarmonics();
-    pteq::Processor curveProc; // a separate model for the curve (a low-level impulse — the linear part)
-    // harmonics: a 100 Hz tone at the input level through a separate copy of the model (current knobs, Drive, Mix) — on the UI thread
-    pteq::Processor harmProc;
-    pteq::Settings harmSettings;
-    double harmDrive = -100.0, harmMix = -1.0;
-    float harmLevel = -100.0f;       // tone level (peak, dBFS) at which the harmonics were computed
-    float inLevel = -100.0f;         // current input level (peak of a sine of the same power, dBFS)
-    std::array<float, 6> harmDb {};  // H2…H7, dBc
-    float harmThd = -200.0f;
+    std::vector<float> power;                 // the same as power, while a frame is prepared
+    std::array<std::vector<float>, 2> lineDb; // what is drawn: a value every 3 px
+    struct Column // one point of the line: a few bins read by interpolation (low frequencies) or a weighted sum of bins
+    {
+        float x = 0.0f, t = 0.0f, gain = 0.0f; // gain: from the weighted sum to the band power
+        int first = 0, count = 0, weight = 0;  // count 0: interpolation at first + t
+    };
+    std::vector<Column> columns;
+    std::vector<float> weights;
+    double columnsRate = 0.0;
+    int columnsWidth = 0;
+    AnalyzerReader reader;
+    double silence = 0.0; // seconds without new sound
+
+    ModelMeter meter;
+    ModelMeter::Job asked;
+    bool askedAny = false;
+    double sinceHarm = 1.0;                   // seconds since the harmonics were last asked for
+    std::vector<float> curveDb, curveTarget;  // EQ response per point: drawn (moves smoothly) and measured
+    ModelMeter::Harmonics harm;
     bool harmValid = false;
     bool harmShown = true;
-    int harmTick = 0;
-    pteq::Settings curveSettings;
-    double curveMix = -1.0;
-    bool curveValid = false;
+    float inLevel = -100.0f;         // current input level (peak of a sine of the same power, dBFS)
     double rate = 48000.0;
-    int lastWrite = -1;
+    double lastFrame = 0.0;
+    std::unique_ptr<juce::VBlankAttachment> vblank; // last: stops first
 };
 
 /** Front panel of the unit (background, lettering, rack ears); the controls are its child components. */

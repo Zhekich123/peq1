@@ -55,9 +55,12 @@ public:
     pteq::Settings currentSettings() const noexcept { return readSettings(); }
 
     /** Spectrum analyzer: while the window is open, the audio thread writes the mono sum of the input (0) and the output (1) into rings. */
-    static constexpr uint32_t kAnRing = 1u << 15;
+    static constexpr uint32_t kAnRing = 1u << 16;
     void setAnalyzerActive (bool on) noexcept { analyzerOn.store (on); }
-    int readAnalyzer (int which, float* dst, int n) const noexcept;
+    /** Samples written so far (the input is written first, so a sample counted here is in both rings). */
+    uint32_t analyzerWritten() const noexcept { return anWrite[1].load (std::memory_order_acquire); }
+    /** The n samples up to `end` (n <= kAnRing / 2). */
+    void readAnalyzer (int which, float* dst, int n, uint32_t end) const noexcept;
 
 private:
     std::atomic<int> modelVersion { kModelVersion };

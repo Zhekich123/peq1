@@ -1,5 +1,12 @@
 # pteq — changes to sound and parameters
 
+## Unreleased (no new model version)
+- Turning a knob no longer overloads the audio thread: when the value arrived in the middle of a block, the network was designed
+  again every two samples up to the end of the block, and a block of 2048 samples took over twice the time there is for it
+  (dropouts). Now it is designed once. With the knobs at rest the sound is unchanged (golden files pass).
+- The window is drawn in step with the screen. The EQ curve and the harmonics are measured on a thread of their own, so the
+  spectrum keeps moving while a knob is turned, and it moves evenly for any buffer size.
+
 ## 1.0.2 (2026-12-28, no new model version)
 - Drive, Mix and the stereo mode saved in a project apply from the first sample after loading; before, they glided from the
   defaults. With the defaults the sound is unchanged (golden files pass).

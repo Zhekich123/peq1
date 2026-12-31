@@ -13,7 +13,7 @@ target_link_libraries(pteq_core PUBLIC chowdsp::chowdsp_wdf PRIVATE ac_compile_o
 # ---- core_dsp tests
 if(AC_BUILD_TESTS)
     add_executable(pteq_tests tests/test_network.cpp tests/test_realtime.cpp tests/alloc_guard.cpp
-        tests/test_reference.cpp tests/test_golden.cpp tests/test_extras.cpp tests/test_knobs.cpp core_dsp/reference/pteq_circuit.cpp)
+        tests/test_reference.cpp tests/test_golden.cpp tests/test_extras.cpp tests/test_knobs.cpp tests/test_analyzer.cpp core_dsp/reference/pteq_circuit.cpp)
     target_include_directories(pteq_tests PRIVATE core_dsp/reference)
     target_compile_definitions(pteq_tests PRIVATE PTEQ_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/golden" _USE_MATH_DEFINES)
     target_link_libraries(pteq_tests PRIVATE pteq_core Catch2::Catch2WithMain ac_compile_options)
@@ -72,6 +72,13 @@ if(AC_BUILD_PLUGINS)
         target_link_libraries(pteq_plugin_tests PRIVATE pteq_core ac_compile_options juce::juce_audio_utils juce::juce_dsp
             Catch2::Catch2WithMain juce::juce_recommended_config_flags)
         add_test(NAME pteq_plugin_tests COMMAND pteq_plugin_tests)
+        if(APPLE)   # smoothness of the window with sound running (tools/ui_bench.cpp); not part of the tests
+            add_executable(pteq_ui_bench tools/ui_bench.cpp)
+            target_include_directories(pteq_ui_bench PRIVATE $<TARGET_PROPERTY:pteq,INCLUDE_DIRECTORIES>)
+            target_compile_definitions(pteq_ui_bench PRIVATE $<TARGET_PROPERTY:pteq,COMPILE_DEFINITIONS>)
+            target_compile_features(pteq_ui_bench PRIVATE cxx_std_20)
+            target_link_libraries(pteq_ui_bench PRIVATE pteq "-framework CoreFoundation")
+        endif()
     endif()
     clap_juce_extensions_plugin(TARGET pteq
         CLAP_ID "com.analogclones.peq1"
