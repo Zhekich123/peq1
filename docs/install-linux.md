@@ -1,9 +1,9 @@
 # Installing on Linux (x86_64)
 
-Download `Kern-PEQ1-1.0.2-Linux-x86_64.zip` from the [releases page](https://github.com/Zhekich123/peq1/releases/tag/v1.0.2).
+Download `Kern-PEQ1-1.0.3-Linux-x86_64.zip` from the [releases page](https://github.com/Zhekich123/peq1/releases/tag/v1.0.3).
 The archive contains the VST3 (`Kern-PEQ1.vst3`) and CLAP (`Kern-PEQ1.clap`) versions.
 
-1. Unpack the archive: `unzip Kern-PEQ1-1.0.2-Linux-x86_64.zip`
+1. Unpack the archive: `unzip Kern-PEQ1-1.0.3-Linux-x86_64.zip`
 2. Copy the plug-in to your user VST3 folder (no root needed):
 
    ```

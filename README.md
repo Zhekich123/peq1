@@ -6,7 +6,7 @@
 a passive LC network followed by a tube make-up amplifier and an output transformer. Broad, gentle boosts,
 the famous trick of boosting and cutting the low end at the same time, silky highs and warm tube saturation.
 
-Version **1.0.2** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Silicon and Intel), Linux x86_64, Windows 10/11 x64 (beta)
+Version **1.0.3** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Silicon and Intel), Linux x86_64, Windows 10/11 x64 (beta)
 
 ## Features
 
@@ -41,9 +41,9 @@ Version **1.0.2** · sound model 20 · VST3, AU and CLAP · macOS 11+ (Apple Sil
 
 | System | Guide | Download |
 |---|---|---|
-| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | [Kern-PEQ1-1.0.2-macOS.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.2/Kern-PEQ1-1.0.2-macOS.zip) |
-| Windows 10/11 x64 (beta) | [docs/install-windows.md](docs/install-windows.md) | [Kern-PEQ1-1.0.2-Windows-x64.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.2/Kern-PEQ1-1.0.2-Windows-x64.zip) |
-| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | [Kern-PEQ1-1.0.2-Linux-x86_64.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.2/Kern-PEQ1-1.0.2-Linux-x86_64.zip) |
+| macOS 11+ | [docs/install-macos.md](docs/install-macos.md) | [Kern-PEQ1-1.0.3-macOS.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.3/Kern-PEQ1-1.0.3-macOS.zip) |
+| Windows 10/11 x64 (beta) | [docs/install-windows.md](docs/install-windows.md) | [Kern-PEQ1-1.0.3-Windows-x64.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.3/Kern-PEQ1-1.0.3-Windows-x64.zip) |
+| Linux x86_64 | [docs/install-linux.md](docs/install-linux.md) | [Kern-PEQ1-1.0.3-Linux-x86_64.zip](https://github.com/Zhekich123/peq1/releases/download/v1.0.3/Kern-PEQ1-1.0.3-Linux-x86_64.zip) |
 
 The Windows version is a beta: please report problems in [Issues](https://github.com/Zhekich123/peq1/issues).
 

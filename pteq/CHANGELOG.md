@@ -1,6 +1,6 @@
 # pteq — changes to sound and parameters
 
-## Unreleased (no new model version)
+## 1.0.3 (2027-01-01, no new model version)
 - Turning a knob no longer overloads the audio thread: when the value arrived in the middle of a block, the network was designed
   again every two samples up to the end of the block, and a block of 2048 samples took over twice the time there is for it
   (dropouts). Now it is designed once. With the knobs at rest the sound is unchanged (golden files pass).

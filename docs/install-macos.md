@@ -2,7 +2,7 @@
 
 No administrator rights needed.
 
-1. Download and unzip `Kern-PEQ1-1.0.2-macOS.zip`.
+1. Download and unzip `Kern-PEQ1-1.0.3-macOS.zip`.
 2. Quit your DAW.
 3. In Finder choose **Go → Go to Folder…** (Shift+Cmd+G), paste the path and copy the file there:
 

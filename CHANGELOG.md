@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 — 2027-01-01
 - Turning a knob no longer overloads the audio thread with large buffers (possible dropouts at 2048 samples). With the
   knobs at rest the sound is unchanged.
 - The window moves in step with the screen: the spectrum stays smooth while a knob is turned and for any buffer size.
