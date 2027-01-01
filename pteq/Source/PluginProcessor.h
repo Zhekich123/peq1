@@ -87,7 +87,7 @@ private:
     std::atomic<float>* pStereoMode = nullptr;
     void pushAnalyzer (const juce::AudioBuffer<float>& b, int which) noexcept;
     std::atomic<bool> analyzerOn { false };
-    std::array<std::array<float, kAnRing>, 2> anRing {};
+    std::array<std::vector<float>, 2> anRing { std::vector<float> (kAnRing), std::vector<float> (kAnRing) }; // sized once, here
     std::array<std::atomic<uint32_t>, 2> anWrite {};
     juce::AudioParameterBool* bypassParam = nullptr;
 
