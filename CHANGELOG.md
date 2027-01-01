@@ -4,6 +4,8 @@
 - Turning a knob no longer overloads the audio thread with large buffers (possible dropouts at 2048 samples). With the
   knobs at rest the sound is unchanged.
 - The window moves in step with the screen: the spectrum stays smooth while a knob is turned and for any buffer size.
+- After a non-finite input sample (from a broken source upstream) or an absurd level the plug-in plays on normally; it used to
+  stay broken until it was reloaded. Damaged values in a saved state take the default instead of breaking the sound.
 
 ## 1.0.2 — 2026-12-28
 - Windows 10/11 x64 (beta): VST3 and CLAP, nothing else to install. Please report problems in

@@ -131,6 +131,12 @@ void Processor::pushDelay (const float* x, float* outOrNull, int ch, int n) noex
 void Processor::process (float* const* channels, int numChannels, int numSamples) noexcept
 {
     numChannels = std::min (numChannels, kMaxChannels);
+    // a non-finite input sample (from a broken source upstream) is taken as silence: in the model's memory it would stay for
+    // good and nothing but NaN would come out from then on
+    for (int c = 0; c < numChannels; ++c)
+        for (int i = 0; i < numSamples; ++i)
+            if (! std::isfinite (channels[c][i]))
+                channels[c][i] = 0.0f;
     const bool pass = bypassed || ! pending.power;
     if (first)
         snapExtras(); // nothing heard yet (a project just loaded): the saved values from the first sample, no glide
@@ -162,6 +168,19 @@ void Processor::process (float* const* channels, int numChannels, int numSamples
         if (need)
             extrasOut (x, numChannels, n);
         done += n;
+    }
+    // numbers that overflowed inside (an absurdly loud input): start again from empty memory with this block silent
+    bool finite = true;
+    for (int c = 0; c < numChannels; ++c)
+        for (int i = 0; i < numSamples; ++i)
+            finite &= std::isfinite (channels[c][i]);
+    if (! finite)
+    {
+        reset();
+        first = true; // the knob values too are taken anew
+        glideStep = 0;
+        for (int c = 0; c < numChannels; ++c)
+            std::fill (channels[c], channels[c] + numSamples, 0.0f);
     }
 }
 

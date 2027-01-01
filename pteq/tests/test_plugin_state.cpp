@@ -47,6 +47,39 @@ TEST_CASE ("plug-in states: past versions, modelVersion, quality mode", "[plugin
         CHECK (p.getModelVersion() == 1);    // a project without a version — model 1 (the previous sound)
     }
 
+    SECTION ("damaged values: not a number — the default, out of range — clamped")
+    {
+        for (const char* bad : { "nan", "-nan", "inf", "-inf", "", "text", "1e300", "-1e300" })
+        {
+            const auto xml = juce::XmlDocument::parse (juce::File (PTEQ_STATES_DIR).getChildFile ("v14_no_extras.xml"));
+            REQUIRE (xml != nullptr);
+            for (auto* e : xml->getChildIterator())
+                e->setAttribute ("value", bad);
+            xml->setAttribute ("modelVersion", bad);
+            PteqAudioProcessor p;
+            loadXml (p, *xml);
+            INFO (bad);
+            for (auto* prm : p.getParameters())
+                CHECK ((prm->getValue() >= 0.0f && prm->getValue() <= 1.0f));
+            CHECK (p.getModelVersion() >= 1);
+            CHECK (p.getModelVersion() <= 20);
+            p.setPlayConfigDetails (2, 2, 48000.0, 512);
+            p.prepareToPlay (48000.0, 512);
+            juce::AudioBuffer<float> buf (2, 512);
+            juce::MidiBuffer midi;
+            bool finite = true;
+            for (int k = 0; k < 20; ++k)
+            {
+                for (int i = 0; i < 512; ++i)
+                    buf.setSample (0, i, 0.1f * std::sin (0.05f * (float) i)), buf.setSample (1, i, 0.1f);
+                p.processBlock (buf, midi);
+                for (int i = 0; i < 512; ++i)
+                    finite = finite && std::isfinite (buf.getSample (0, i)) && std::isfinite (buf.getSample (1, i));
+            }
+            CHECK (finite);
+        }
+    }
+
     SECTION ("state v14 (before Mix / Drive / Stereo Mode): new parameters at defaults, version 14")
     {
         const auto xml = juce::XmlDocument::parse (juce::File (PTEQ_STATES_DIR).getChildFile ("v14_no_extras.xml"));

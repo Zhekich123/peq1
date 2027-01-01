@@ -6,6 +6,8 @@
   (dropouts). Now it is designed once. With the knobs at rest the sound is unchanged (golden files pass).
 - The window is drawn in step with the screen. The EQ curve and the harmonics are measured on a thread of their own, so the
   spectrum keeps moving while a knob is turned, and it moves evenly for any buffer size.
+- After a non-finite input sample (from a broken source upstream) or an absurd level the plug-in plays on normally; it used to
+  stay broken until it was reloaded. Damaged values in a saved state take the default instead of breaking the sound.
 
 ## 1.0.2 (2026-12-28, no new model version)
 - Drive, Mix and the stereo mode saved in a project apply from the first sample after loading; before, they glided from the

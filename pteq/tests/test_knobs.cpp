@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <limits>
 
 #include "test_helpers.h"
 
@@ -127,4 +128,50 @@ TEST_CASE ("a knob arriving at its target costs one design", "[knobs]")
             INFO ("block " << block << ", step " << step);
             CHECK (p.fullDesignCount() - before == 1);
         }
+}
+
+// A broken plug-in upstream can send NaN or infinity for a moment, or an absurd level: the model must play normally afterwards.
+TEST_CASE ("a non-finite or absurd input does not stay in the model", "[knobs]")
+{
+    for (const bool live : { true, false })
+        for (const float bad : { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), 3.0e38f })
+            for (const double driveDb : { 0.0, 24.0 })
+            {
+                pteq::Processor p, clean;
+                std::vector<float> a (256), b (256), ca (256), cb (256);
+                double err = 0.0, sig = 0.0;
+                bool finite = true;
+                for (auto* q : { &p, &clean })
+                {
+                    if (live)
+                        q->setMinInternalRate (96000.0);
+                    q->prepare (kFs, 256);
+                    pteq::Settings s = base();
+                    s.lfBoost = 0.5;
+                    q->setSettings (s);
+                    pteq::Processor::Extras e;
+                    e.driveDb = driveDb;
+                    q->setExtras (e);
+                }
+                for (int k = 0; k < 800; ++k)
+                {
+                    for (int i = 0; i < 256; ++i)
+                        a[(size_t) i] = b[(size_t) i] = ca[(size_t) i] = cb[(size_t) i] = 0.1f * (float) std::sin (0.05 * (k * 256 + i));
+                    if (k == 20)
+                        a[100] = b[7] = bad;
+                    float* x[2] = { a.data(), b.data() };
+                    float* y[2] = { ca.data(), cb.data() };
+                    p.process (x, 2, 256);
+                    clean.process (y, 2, 256);
+                    for (int i = 0; i < 256; ++i)
+                    {
+                        finite = finite && std::isfinite (a[(size_t) i]) && std::isfinite (b[(size_t) i]);
+                        if (k > 700)
+                            err += std::pow (a[(size_t) i] - ca[(size_t) i], 2), sig += std::pow (ca[(size_t) i], 2);
+                    }
+                }
+                INFO ("live " << live << ", input " << bad << ", drive " << driveDb);
+                CHECK (finite);
+                CHECK (10.0 * std::log10 (err / sig + 1e-30) < -60.0);
+            }
 }

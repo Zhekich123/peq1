@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include "PluginProcessor.h"
 
 #include "PluginEditor.h"
@@ -164,6 +166,11 @@ void PteqAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     e.mode = static_cast<pteq::Processor::StereoMode> (juce::jlimit (0, 4, static_cast<int> (pStereoMode->load())));
     dsp.setExtras (e);
     const int nc = buffer.getNumChannels(), ns = buffer.getNumSamples();
+    // a non-finite sample from upstream is silence here too: the analyzer sees the input before the model does
+    for (int c = 0; c < nc; ++c)
+        for (auto *x = buffer.getWritePointer (c), *e = x + ns; x != e; ++x)
+            if (! std::isfinite (*x))
+                *x = 0.0f;
     const bool analyzer = analyzerOn.load (std::memory_order_relaxed); // read once: both rings always hold the same moments
     if (analyzer)
         pushAnalyzer (buffer, 0);
@@ -217,13 +224,29 @@ void PteqAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto tree = juce::ValueTree::fromXml (*xml);
+            // a damaged or hand-edited state: a value that is not a number takes the default, one out of range is clamped
+            // (the parameter itself would pass NaN through)
+            auto finiteOr = [] (const juce::var& v, double def) {
+                if (v.isString() && ! v.toString().containsAnyOf ("0123456789"))
+                    return def;
+                const double d = (double) v;
+                return std::isfinite (d) ? d : def;
+            };
+            for (auto child : tree)
+                if (auto* prm = dynamic_cast<juce::RangedAudioParameter*> (apvts.getParameter (child.getProperty ("id").toString())))
+                {
+                    const auto& r = prm->getNormalisableRange();
+                    const double def = r.convertFrom0to1 (prm->getDefaultValue()), v = finiteOr (child.getProperty ("value"), def);
+                    if (const double in = juce::jlimit ((double) r.start, (double) r.end, v); in != (double) child.getProperty ("value"))
+                        child.setProperty ("value", in, nullptr);
+                }
             // a project without a quality mode was saved before it existed — keep the previous sound (Render)
             bool hasQuality = false;
             for (const auto& child : tree)
                 if (child.getProperty ("id").toString() == "quality")
                     hasQuality = true;
             // the project's sound model version: without one — 1 (the project was saved before versions existed)
-            modelVersion.store (juce::jlimit (1, kModelVersion, static_cast<int> (tree.getProperty ("modelVersion", 1))));
+            modelVersion.store (static_cast<int> (juce::jlimit (1.0, (double) kModelVersion, finiteOr (tree.getProperty ("modelVersion", 1), 1.0))));
             apvts.replaceState (tree);
             if (! hasQuality)
                 if (auto* p = apvts.getParameter ("quality"))
